@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AlJamal Live</string>
+    <string name="title_activity_main">AlJamal Live</string>
+    <string name="package_name">com.aljamaltv.live</string>
+    <string name="custom_url_scheme">com.aljamaltv.live</string>
+</resources>
