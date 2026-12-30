@@ -10,6 +10,11 @@ workflows:
       - name: Install and sync
         script: |
           npm ci
+          mkdir -p resources
+          curl -L https://tv.aljamaltv.com/dl/logo.png -o /tmp/logo.png
+          python3 -m pip install --quiet Pillow
+          python3 -c "from PIL import Image; im=Image.open('/tmp/logo.png').convert('RGBA'); im.thumbnail((900,900)); bg=Image.new('RGBA',(1024,1024),(17,17,17,255)); bg.paste(im,((1024-im.width)//2,(1024-im.height)//2),im); bg.convert('RGB').save('resources/icon.png')"
+          npx -y @capacitor/assets generate --ios
           npx cap sync ios
       - name: Build unsigned app
         script: |
@@ -21,3 +26,27 @@ workflows:
           zip -r AlJamalLive.ipa Payload
     artifacts:
       - AlJamalLive.ipa
+  android-apk:
+    name: Build Android APK
+    instance_type: linux_x2
+    max_build_duration: 30
+    environment:
+      node: 24
+      java: 21
+    scripts:
+      - name: Install and sync
+        script: |
+          npm ci
+          mkdir -p resources
+          curl -L https://tv.aljamaltv.com/dl/logo.png -o /tmp/logo.png
+          python3 -m pip install --quiet Pillow
+          python3 -c "from PIL import Image; im=Image.open('/tmp/logo.png').convert('RGBA'); im.thumbnail((900,900)); bg=Image.new('RGBA',(1024,1024),(17,17,17,255)); bg.paste(im,((1024-im.width)//2,(1024-im.height)//2),im); bg.convert('RGB').save('resources/icon.png')"
+          npx -y @capacitor/assets generate --android
+          npx cap sync android
+      - name: Build APK
+        script: |
+          cd android
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../AlJamalLive.apk
+    artifacts:
+      - AlJamalLive.apk
