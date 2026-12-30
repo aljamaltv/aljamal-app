@@ -1,7 +1,7 @@
 workflows:
   ios-unsigned:
     name: Build iOS unsigned
-    instance_type: mac_mini_m2
+    instance_type: mac_mini_m1
     max_build_duration: 30
     environment:
       node: 24
