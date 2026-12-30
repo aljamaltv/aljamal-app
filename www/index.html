@@ -156,7 +156,7 @@ async function preview(){
  ns.addTrack(dest.stream.getAudioTracks()[0]);
  if(live&&pc)pc.getSenders().forEach(s=>{const t=ns.getTracks().find(x=>x.kind===s.track.kind);if(t)s.replaceTrack(t);});
  if(stream){stream.getTracks().forEach(t=>t.stop());if(stream._raw)stream._raw.stop();}
- stream=ns;const v=$('v');v.srcObject=stream;v.muted=false;v.volume=0;v.play();
+ stream=ns;const v=$('v');v.srcObject=stream;v.muted=true;v.play();
  if(ctx)ctx.close();ctx=new AudioContext();const an=ctx.createAnalyser();
  ctx.createMediaStreamSource(stream).connect(an);
  const data=new Uint8Array(an.frequencyBinCount);
