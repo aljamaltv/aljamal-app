@@ -41,7 +41,7 @@ button{font-size:16px;padding:8px 10px;width:100%}
 <div>🎤 <select id="mic"></select></div>
 <button id="btn">طلع في المباشر</button>
 <script>
-const name=location.pathname.split('/')[1];
+const name='tvu';const BASE='https://tv.aljamaltv.com';
 let pc,stream,live=false,ctx,gctx,gint;
 async function preview(){
  const cam=document.getElementById('cam').value;
@@ -133,7 +133,7 @@ async function start(){
  await new Promise(r=>{if(pc.iceGatheringState==='complete')r();
   else{pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&r();
   setTimeout(r,2500);}});
- const res=await fetch('/'+name+'/whip',{method:'POST',
+ const res=await fetch(BASE+'/'+name+'/whip',{method:'POST',
   headers:{'Content-Type':'application/sdp'},body:pc.localDescription.sdp});
  if(!res.ok){alert('وقع مشكل: '+res.status);return;}
  await pc.setRemoteDescription({type:'answer',sdp:await res.text()});
@@ -152,7 +152,7 @@ document.getElementById('res').onchange=preview;
 document.getElementById('mic').onchange=preview;
 preview();
 setInterval(async()=>{try{
- const r=await fetch('/api/viewers/'+name);const j=await r.json();
+ const r=await fetch(BASE+'/api/viewers/'+name);const j=await r.json();
  document.getElementById('viewers').textContent=j.readerCount||0;
 }catch(e){document.getElementById('viewers').textContent=0;}},3000);
 
