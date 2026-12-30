@@ -1,161 +1,245 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ALJAMAL TV - Live</title>
-<style>html,body{height:100dvh;overflow:hidden}
-body{background:#111;color:#fff;font-family:sans-serif;text-align:center;margin:0;padding:8px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
-#home{position:fixed;inset:0;background:#111;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
-#home img{width:min(80vw,340px);object-fit:contain}
-#home input{font-size:20px;padding:12px;border-radius:10px;border:0;width:min(80vw,320px);text-align:center}
-#home button{width:min(80vw,320px)}
-#watch{background:#333}
-h2{margin:2px;font-size:18px}
-video{width:100%;max-width:900px;flex:1;min-height:0;object-fit:contain;background:#000;border-radius:10px}
-#badge{display:inline-block;padding:4px 16px;border-radius:20px;background:#444;font-weight:bold;margin:4px}
-#badge.on{background:#d00}
-button{font-size:18px;padding:10px 36px;border:0;border-radius:10px;background:#d00;color:#fff;cursor:pointer;margin-top:6px}
-select{font-size:15px;padding:6px;border-radius:8px;max-width:82vw;margin:2px}
-#meter{width:100%;max-width:900px;height:14px;background:#333;margin:6px auto;border-radius:7px;overflow:hidden;flex:none}
-#level{height:100%;width:0;background:#2ecc71}
-@media (orientation:landscape){
-body{direction:ltr;display:grid;grid-template-columns:1fr 210px;grid-template-rows:auto auto auto auto auto 1fr;gap:4px;align-items:center;padding-right:36px}
-body>*{grid-column:2}
-video{grid-column:1;grid-row:1/-1;width:100%;height:100%;flex:none}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AlJamal Live</title><style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#07090d;color:#fff}
+.app{min-height:100dvh;display:grid;grid-template-columns:1fr 360px;gap:14px;padding:14px}
+.stage{position:relative;background:#000;border-radius:18px;overflow:hidden;min-height:420px}
+video{width:100%;height:100%;object-fit:contain;display:block}
+.top{position:absolute;top:14px;right:14px;left:14px;display:flex;justify-content:space-between;align-items:center;text-shadow:0 2px 8px #000}
+.logo{font-weight:900;font-size:22px}.logo span{color:#ff2020}
+#badge{background:#333;padding:7px 14px;border-radius:8px;font-weight:900}
+#badge.on{background:#e50914}
+.nameplate{position:absolute;right:16px;bottom:16px;background:rgba(0,0,0,.72);border-right:5px solid #e50914;padding:10px 16px;border-radius:10px}
+.nameplate b{font-size:22px}.nameplate small{display:block;color:#ddd;margin-top:3px}
+.tools{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}
+.tools button{width:46px;height:46px;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:20px}
+.panel{background:#10141c;border:1px solid #222a38;border-radius:18px;padding:18px;overflow:auto}
+.panel h1{font-size:24px;margin:0 0 4px}.sub{color:#9aa7ba;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #202837}
+label{color:#cbd5e1}select,input{background:#171e2a;color:#fff;border:1px solid #2b3648;border-radius:9px;padding:9px;max-width:190px}
+.green{color:#22c55e;font-weight:800}
+#meter{height:12px;background:#222;border-radius:99px;overflow:hidden;width:170px}
+#level{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e 65%,#eab308 82%,#ef4444)}
+#btn{width:100%;border:0;border-radius:12px;background:#e50914;color:#fff;padding:16px;font-size:19px;font-weight:900;margin-top:18px}
+.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:12px}
+.bottom button{background:#171e2a;color:#fff;border:1px solid #2b3648;border-radius:10px;padding:12px}
+@media(max-width:820px) and (orientation:portrait){.app{grid-template-columns:1fr}.stage{height:auto;aspect-ratio:16/9;min-height:0}}
+@media(orientation:landscape) and (max-width:1100px){.app{height:100dvh;grid-template-columns:1fr 340px;padding:8px;gap:8px}.stage{min-height:0}.panel{padding:12px}.panel h1{font-size:19px}.sub{margin-bottom:6px}.row{padding:4px 0;font-size:14px}select,input{padding:5px}.bottom button{padding:8px}#btn{padding:12px;margin-top:10px}}
+.audiometer{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.65);padding:8px 14px;border-radius:99px}
+#meter2{width:160px;height:12px;background:#333;border-radius:99px;overflow:hidden}
+#level2{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e 65%,#eab308 82%,#ef4444)}
+@media(orientation:portrait){
+.audiometer{bottom:auto;top:54px;padding:5px 10px}
+#meter2{width:110px;height:9px}
+.nameplate{padding:6px 12px}.nameplate b{font-size:17px}
+.tools button{width:38px;height:38px;font-size:16px}
+#btn{position:sticky;bottom:10px;z-index:5;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+}
+#stopBtn{display:none;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#e50914;color:#fff;border:0;border-radius:99px;padding:14px 34px;font-size:17px;font-weight:900;z-index:6}
+
+
+body.live #stopBtn{display:block}body.live .stats{display:flex}
+body.live .audiometer{top:auto;bottom:84px}
+.stats{display:none;position:absolute;top:54px;right:14px;display:flex;gap:8px;direction:ltr}
+.stats span{background:rgba(0,0,0,.65);padding:6px 12px;border-radius:99px;font-weight:800;font-size:14px}
+#timer{background:rgba(0,0,0,.65);padding:7px 10px;border-radius:8px;margin-inline-start:6px;font-weight:800}
+#badge{font-size:13px;padding:7px 10px}
+.logo{font-size:18px}
+.stats span{font-size:12px;padding:5px 9px}
+
+.app{grid-template-columns:minmax(0,1fr) 380px;background:#05070a}
+.panel{background:#0d1117;border:0;border-radius:0}
+.panel h1{font-size:20px}
+.row{background:#151b24;border:1px solid #232c3a;border-radius:12px;padding:12px 14px;margin-bottom:10px;border-bottom:1px solid #232c3a}
+.row:has(select),.row:has(input){flex-direction:column;align-items:stretch;gap:8px}
+.row select,.row input{width:100%;max-width:none;background:#0d1117;padding:12px}
 #meter{width:100%}
-select{max-width:200px}
-h2{display:none}
-#badge{font-size:14px;padding:3px 10px}
-select{font-size:13px;padding:4px;width:100%}
-button{font-size:16px;padding:8px 10px;width:100%}
-#home{grid-column:1/-1;direction:rtl}
+#level,#level2{-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px)}
+.nameplate{right:auto;left:16px;border-right:0;border-left:5px solid #e50914;background:rgba(0,0,0,.85)}
+.tools{left:auto;right:14px}
+#btn{border-radius:12px;padding:18px}
+@media(orientation:portrait){.app{grid-template-columns:1fr}}
+
+.app{direction:ltr;height:100dvh;padding:0;gap:0}
+.panel{direction:rtl;height:100dvh;border-radius:0}
+.stage{height:100dvh;aspect-ratio:auto;min-height:0;border-radius:0}
+video{object-fit:cover}
+.row{padding:8px 12px;margin-bottom:7px;font-size:14px}
+.row select,.row input{padding:9px}
+#meter{height:18px;background:repeating-linear-gradient(90deg,#1c2b22 0 8px,#0d1117 8px 11px);border-radius:4px}
+#level{background:linear-gradient(90deg,#16a34a,#22c55e 70%,#eab308 88%,#ef4444)}
+@media(orientation:portrait){.app{height:auto}.stage{height:38dvh}.panel{height:auto}}
+
+.stats{display:none!important}
+body.live .stats{display:flex!important;top:54px}
+.audiometer{display:none!important}
+body.live .audiometer{display:flex!important}
+@media(orientation:portrait){video{object-fit:contain;background:#000}}
+
+@media(orientation:portrait){
+.stage{height:34dvh}
+video{object-fit:cover;object-position:center 22%}
+}
+
+@media(orientation:portrait){
+.stage{height:auto;aspect-ratio:16/9}
+video{object-fit:contain;background:#000}
+}
+
+@media(orientation:portrait){
+.app{height:100dvh;display:grid;grid-template-rows:auto 1fr}
+.stage{height:auto;aspect-ratio:16/9}
+.panel{height:auto;overflow:hidden;padding:8px 12px}
+.panel h1{font-size:18px;margin:0}
+.sub{display:none}
+.row{padding:3px 8px;margin-bottom:3px;font-size:13px}
+.row select,.row input{padding:5px;font-size:13px}
+.bottom button{padding:8px;font-size:13px}
+#btn{padding:11px;margin-top:6px}
 }
 </style></head><body>
-<div id="home">
-<img src="https://tv.aljamaltv.com/dl/logo.png" alt="AlJamal TV">
-<input id="myname" placeholder="كتب السمية ديالك">
-<button id="goLive">طلع في المباشر</button>
-<button id="watch">صفحة المشاهدة</button>
-</div>
-<h2>ALJAMAL TV</h2>
-<div id="badge">ماشي مكونيكطي</div>
-<div>المشاهدين: <b id="viewers">0</b> | الطالع: <b id="up">0</b> Mbps</div>
-<video id="v" autoplay muted playsinline></video>
-<div id="meter"><div id="level"></div></div>
-<div>📷 <select id="res">
+<main class="app">
+<section class="stage">
+<video id="v" autoplay muted playsinline autopictureinpicture></video>
+<div class="top"><div class="logo">AL<span>JAMAL</span> TV</div>
+<div><span id="badge">جاهز</span> <b id="timer">00:00:00</b></div></div>
+<div class="stats"><span>👁 <b id="viewers2">0</b></span><span id="up2">0 Mbps</span><span id="fps2">0 fps</span></div><div class="nameplate"><b id="shownName">ضيف البث</b><small>ضيف مباشر</small></div>
+<div class="audiometer"><span>🎤</span><div id="meter2"><div id="level2"></div></div></div><button id="stopBtn">⏹ حبس البث</button><div class="tools"><button id="pip">⧉</button><button id="flip">🔄</button><button id="mute">🎙️</button></div>
+</section>
+<aside class="panel">
+<h1>بث الضيف</h1><div class="sub">استعد للانضمام إلى البث المباشر</div>
+<div class="row"><label>الاسم</label><input id="guestName" placeholder="اسم الضيف"></div>
+<div class="row"><label>المشاهدون</label><b><span id="viewers">0</span> 👁</b></div>
+<div class="row"><label>حالة البث</label><span class="green" id="state">مستقر ●</span></div>
+<div class="row"><label>جودة الفيديو</label><select id="res">
 <option value="1920x1080" selected>1920x1080</option>
 <option value="1600x900">1600x900</option>
 <option value="1280x720">1280x720</option>
-<option value="960x540">960x540</option>
-</select><select id="cam"></select></div>
-<div>🎤 <select id="mic"></select></div>
-<button id="btn">طلع في المباشر</button>
+<option value="960x540">960x540</option></select></div>
+<div class="row"><label>الكاميرا</label><select id="cam"></select></div>
+<div class="row"><label>الميكروفون</label><select id="mic"></select></div>
+<div class="row"><label>مستوى الصوت</label><div id="meter"><div id="level"></div></div></div>
+<div class="row"><label>سرعة الرفع</label><b id="up">0 Mbps</b></div>
+<div class="row"><label>معدل الإطارات</label><b id="fps">0 fps</b></div>
+<div class="row"><label>الدقة</label><b id="dims">-</b></div>
+<div class="row"><label>حالة الاتصال</label><span class="green" id="conn">جاهز</span></div>
+<button id="btn">🔴 بدء البث المباشر</button>
+<div class="bottom"><button onclick="alert('بدل الجودة والكاميرا والميكروفون من الفوق')">⚙️ إعدادات</button>
+<button id="share">🔗 مشاركة</button>
+<button onclick="alert('سمح للكاميرا والميكروفون، ومن بعد اضغط بدء البث')">؟ مساعدة</button></div>
+</aside></main>
 <script>
-let name='tvu';const BASE='https://tv.aljamaltv.com';
-document.getElementById('watch').onclick=()=>location.href=BASE+'/';
-document.getElementById('goLive').onclick=async()=>{
- const n=document.getElementById('myname').value.trim().replace(/[^a-zA-Z0-9_-]/g,'');
- if(n)name=n;
- document.getElementById('home').style.display='none';
- await preview();
-};
-let pc,stream,live=false,ctx,gctx,gint;
+let name=localStorage.getItem('channel')||'tvu';const BASE='https://tv.aljamaltv.com';
+let pc,stream,live=false,ctx,gctx,gint,seconds=0,timerId;
+const $=id=>document.getElementById(id);
+$('shownName').textContent=name.toUpperCase();
+$('guestName').oninput=e=>$('shownName').textContent=e.target.value||name.toUpperCase();
 async function preview(){
- const cam=document.getElementById('cam').value;
- const [W,H]=document.getElementById('res').value.split('x').map(Number);
- const mic=document.getElementById('mic').value;
+ const cam=$('cam').value,[W,H]=$('res').value.split('x').map(Number),mic=$('mic').value;
  const ns=await navigator.mediaDevices.getUserMedia({
-  video:cam?{deviceId:{exact:cam},width:W,height:H,frameRate:30}
-           :{width:W,height:H,frameRate:30},
+  video:cam?{deviceId:{exact:cam},width:{ideal:W},height:{ideal:H},aspectRatio:{ideal:W/H},frameRate:30}:{width:{ideal:W},height:{ideal:H},aspectRatio:{ideal:W/H},frameRate:30},
   audio:mic?{deviceId:{exact:mic},echoCancellation:false,noiseSuppression:false,autoGainControl:true}
            :{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
- if(gctx)gctx.close();
- gctx=new AudioContext();
- const src=gctx.createMediaStreamSource(ns);
- const g=gctx.createGain();g.gain.value=2;
- const comp=gctx.createDynamicsCompressor();
- const dest=gctx.createMediaStreamDestination();
+ if(gctx)gctx.close();gctx=new AudioContext();
+ const src=gctx.createMediaStreamSource(ns),g=gctx.createGain();g.gain.value=2;
+ const comp=gctx.createDynamicsCompressor(),dest=gctx.createMediaStreamDestination();
  src.connect(g);g.connect(comp);comp.connect(dest);
  const an2=gctx.createAnalyser();an2.fftSize=2048;src.connect(an2);
- const buf=new Float32Array(an2.fftSize);
- clearInterval(gint);
- gint=setInterval(()=>{
-  an2.getFloatTimeDomainData(buf);
+ const buf=new Float32Array(an2.fftSize);clearInterval(gint);
+ gint=setInterval(()=>{an2.getFloatTimeDomainData(buf);
   let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
-  const rms=Math.sqrt(sum/buf.length);
-  if(rms<0.004)return;
-  let want=0.16/rms;
-  want=Math.max(1,Math.min(8,want));
-  g.gain.setTargetAtTime(want,gctx.currentTime,0.3);
- },150);
- const at=ns.getAudioTracks()[0];ns._raw=at;
- ns.removeTrack(at);ns.addTrack(dest.stream.getAudioTracks()[0]);
- if(live&&pc){pc.getSenders().forEach(s=>{
-   const t=ns.getTracks().find(x=>x.kind===s.track.kind);
-   if(t)s.replaceTrack(t);});}
+  const rms=Math.sqrt(sum/buf.length);if(rms<0.004)return;
+  g.gain.setTargetAtTime(Math.max(1,Math.min(8,0.16/rms)),gctx.currentTime,0.3);},150);
+ const at=ns.getAudioTracks()[0];ns._raw=at;ns.removeTrack(at);
+ ns.addTrack(dest.stream.getAudioTracks()[0]);
+ if(live&&pc)pc.getSenders().forEach(s=>{const t=ns.getTracks().find(x=>x.kind===s.track.kind);if(t)s.replaceTrack(t);});
  if(stream){stream.getTracks().forEach(t=>t.stop());if(stream._raw)stream._raw.stop();}
- stream=ns;
- document.getElementById('v').srcObject=stream;
- if(ctx)ctx.close();
- ctx=new AudioContext();const an=ctx.createAnalyser();
+ stream=ns;const v=$('v');v.srcObject=stream;v.muted=false;v.volume=0;v.play();
+ if(ctx)ctx.close();ctx=new AudioContext();const an=ctx.createAnalyser();
  ctx.createMediaStreamSource(stream).connect(an);
  const data=new Uint8Array(an.frequencyBinCount);
- (function meter(){if(!ctx||ctx.state==='closed')return;
-  an.getByteFrequencyData(data);
-  const avg=data.reduce((a,b)=>a+b,0)/data.length;
-  document.getElementById('level').style.width=Math.min(100,avg*2)+'%';
+ (function meter(){if(!ctx||ctx.state==='closed')return;an.getByteFrequencyData(data);
+  const lv=Math.min(100,data.reduce((a,b)=>a+b,0)/data.length*2)+'%';$('level').style.width=lv;$('level2').style.width=lv;
   requestAnimationFrame(meter);})();
  const devs=await navigator.mediaDevices.enumerateDevices();
  fill('cam',devs.filter(d=>d.kind==='videoinput'));
  fill('mic',devs.filter(d=>d.kind==='audioinput'));
 }
-function fill(id,list){const sel=document.getElementById(id),cur=sel.value;
- sel.innerHTML='';
- list.forEach((d,i)=>{const o=document.createElement('option');
-  o.value=d.deviceId;o.textContent=d.label||('جهاز '+(i+1));sel.appendChild(o);});
- if(cur)sel.value=cur;}
+function fill(id,list){const sel=$(id),cur=sel.value;sel.innerHTML='';
+ list.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;
+ o.textContent=d.label||('جهاز '+(i+1));sel.appendChild(o);});if(cur)sel.value=cur;}
 async function start(){
- if(!stream)await preview();
- if(gctx)gctx.resume();
- pc=new RTCPeerConnection();
- stream.getTracks().forEach(t=>pc.addTrack(t,stream));
- pc.getTransceivers().forEach(tr=>{
-  if(tr.sender.track&&tr.sender.track.kind==='video'){
-   const codecs=RTCRtpReceiver.getCapabilities('video').codecs
-    .sort((a,b)=>(b.mimeType.includes('H264'))-(a.mimeType.includes('H264')));
-   try{tr.setCodecPreferences(codecs);}catch(e){}
-   const p=tr.sender.getParameters();p.encodings[0].maxBitrate=10000000;p.encodings[0].minBitrate=1000000;p.encodings[0].maxFramerate=30;p.degradationPreference='maintain-framerate';
-   tr.sender.setParameters(p);}});
- const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+ if(!stream)await preview();if(gctx)gctx.resume();
+ pc=new RTCPeerConnection();stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ pc.getTransceivers().forEach(tr=>{if(tr.sender.track&&tr.sender.track.kind==='video'){
+  const codecs=RTCRtpReceiver.getCapabilities('video').codecs
+   .sort((a,b)=>(b.mimeType.includes('H264'))-(a.mimeType.includes('H264')));
+  try{tr.setCodecPreferences(codecs);}catch(e){}
+  const p=tr.sender.getParameters();p.encodings[0].maxBitrate=12000000;
+  p.encodings[0].minBitrate=1500000;p.encodings[0].maxFramerate=30;
+  p.degradationPreference='maintain-resolution';p.encodings[0].scaleResolutionDownBy=1;tr.sender.setParameters(p);}});
+ const offer=await pc.createOffer();offer.sdp=offer.sdp.replace(/(m=video.*\r\n)/,'$1b=AS:12000\r\n');await pc.setLocalDescription(offer);
  await new Promise(r=>{if(pc.iceGatheringState==='complete')r();
-  else{pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&r();
-  setTimeout(r,2500);}});
+  else{pc.onicegatheringstatechange=()=>pc.iceGatheringState==='complete'&&r();setTimeout(r,2500);}});
  const res=await fetch(BASE+'/'+name+'/whip',{method:'POST',
   headers:{'Content-Type':'application/sdp'},body:pc.localDescription.sdp});
  if(!res.ok){alert('وقع مشكل: '+res.status);return;}
  await pc.setRemoteDescription({type:'answer',sdp:await res.text()});
- live=true;
- const b=document.getElementById('badge');
- b.textContent='🔴 LIVE - راك في المباشر';b.className='on';
- document.getElementById('btn').textContent='حبس البث';
+ live=true;document.body.classList.add('live');$('badge').textContent='● LIVE';$('badge').className='on';
+ $('btn').textContent='حبس البث';seconds=0;clearInterval(timerId);
+ timerId=setInterval(()=>{seconds++;
+  $('timer').textContent=new Date(seconds*1000).toISOString().slice(11,19);},1000);
 }
-function stop(){if(pc)pc.close();live=false;
- const b=document.getElementById('badge');
- b.textContent='ماشي مكونيكطي';b.className='';
- document.getElementById('btn').textContent='طلع في المباشر';}
-document.getElementById('btn').onclick=()=>live?stop():start();
-document.getElementById('cam').onchange=preview;
-document.getElementById('res').onchange=preview;
-document.getElementById('mic').onchange=preview;
-setInterval(async()=>{try{
- const r=await fetch(BASE+'/api/viewers/'+name);const j=await r.json();
- document.getElementById('viewers').textContent=j.readerCount||0;
-}catch(e){document.getElementById('viewers').textContent=0;}},3000);
+function stop(){if(pc)pc.close();live=false;document.body.classList.remove('live');clearInterval(timerId);
+ $('badge').textContent='جاهز';$('badge').className='';
+ $('btn').textContent='🔴 بدء البث المباشر';$('up').textContent='0 Mbps';}
+$('btn').onclick=()=>live?stop():start();$('stopBtn').onclick=stop;
+$('cam').onchange=preview;$('res').onchange=preview;$('mic').onchange=preview;
+$('mute').onclick=e=>{if(stream&&stream._raw){stream._raw.enabled=!stream._raw.enabled;
+ e.target.textContent=stream._raw.enabled?'🎙️':'🔇';}};
+$('pip').onclick=()=>{const v=$('v');try{if(v.webkitPresentationMode=='picture-in-picture')v.webkitSetPresentationMode('inline');else v.webkitSetPresentationMode('picture-in-picture')}catch(e){alert(e.message)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=$('v');try{if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else if(v.requestPictureInPicture)v.requestPictureInPicture()}catch(e){}}});
+$('flip').onclick=()=>{const s=$('cam');if(s.options.length>1){
+ s.selectedIndex=(s.selectedIndex+1)%s.options.length;preview();}};
+$('share').onclick=async()=>{await navigator.clipboard.writeText(BASE+'/'+name);alert('تنسخ الرابط');};
+document.addEventListener('pointerdown',()=>{if(gctx)gctx.resume();if(ctx)ctx.resume();});
+let rt;addEventListener('orientationchange',()=>{clearTimeout(rt);
+ rt=setTimeout(()=>{if(stream)preview().catch(()=>{});},700);});
+window.startPreview=()=>preview().catch(e=>alert('ما قدرناش نفتحو الكاميرا: '+e.message));
+setInterval(async()=>{try{const r=await fetch(BASE+'/api/viewers/'+name),j=await r.json();
+ $('viewers').textContent=j.readerCount||0;$('viewers2').textContent=j.readerCount||0;}catch(e){$('viewers').textContent=0;}},3000);
 let lastBytes=0,lastTime=0;
-setInterval(async()=>{if(!pc||!live)return;
- const stats=await pc.getStats();let bytes=0;
+setInterval(async()=>{if(!pc||!live)return;const stats=await pc.getStats();let bytes=0;
  stats.forEach(r=>{if(r.type==='outbound-rtp'){bytes+=r.bytesSent||0;
- if(r.kind==='video')document.getElementById('up').title=(r.framesPerSecond||'?')+'fps '+(r.frameWidth||'?')+'x'+(r.frameHeight||'?');}});
+  if(r.kind==='video'&&r.frameWidth){$('fps').textContent=(r.framesPerSecond||0)+' fps';$('fps2').textContent=(r.framesPerSecond||0)+' fps';
+   $('dims').textContent=r.frameWidth+'x'+r.frameHeight;}}});
  const now=Date.now();
  if(lastTime){const mbps=(bytes-lastBytes)*8/((now-lastTime)/1000)/1e6;
-  document.getElementById('up').textContent=mbps.toFixed(1)+' Mbps '+document.getElementById('up').title;}
+  $('up').textContent=mbps.toFixed(1)+' Mbps';$('up2').textContent=mbps.toFixed(1)+' Mbps';
+  $('conn').textContent=mbps>3?'ممتازة ●●●●':mbps>1?'مزيانة ●●●':'ضعيفة ●';}
  lastBytes=bytes;lastTime=now;},1000);
+</script>
+<div id="home" style="position:fixed;inset:0;background:#07090d;z-index:99;display:grid;place-items:center;padding:18px;direction:rtl">
+<div style="width:min(480px,100%);background:#10141c;border:1px solid #222a38;border-radius:20px;padding:28px;text-align:center;color:#fff;font-family:Arial">
+<img src="https://tv.aljamaltv.com/dl/logo.png" style="height:96px;max-width:80%;object-fit:contain">
+<p style="color:#9aa7ba;line-height:1.7">كتب سمية القناة ديالك، وطلع في المباشر. الناس يتفرجو في نفس السمية.</p>
+<input id="chName" placeholder="مثلا: ahmed" autocomplete="off" autocapitalize="none" style="width:100%;padding:16px;border-radius:12px;border:1px solid #2b3648;background:#171e2a;color:#fff;font-size:20px;text-align:center;box-sizing:border-box">
+<div id="chPrev" style="color:#22c55e;font-weight:800;min-height:26px;margin:12px 0;direction:ltr"></div>
+<button id="chLive" style="width:100%;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:900;background:#e50914;color:#fff">🔴 طلع في المباشر</button>
+<button id="chWatch" style="width:100%;border:1px solid #2b3648;border-radius:12px;padding:16px;font-size:18px;font-weight:900;margin-top:10px;background:#171e2a;color:#fff">👁 صفحة المشاهدة</button>
+<button id="chCopy" style="width:100%;border:0;padding:14px;font-size:15px;background:transparent;color:#9aa7ba">🔗 نسخ رابط المشاهدة</button>
+</div></div>
+<script>
+const ch=document.getElementById('chName');
+ch.value=localStorage.getItem('channel')||'';
+function cleanCh(){return ch.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');}
+function updCh(){const n=cleanCh();document.getElementById('chPrev').textContent=n?BASE+'/'+n:'';return n;}
+ch.oninput=updCh;updCh();
+document.getElementById('chLive').onclick=()=>{const n=updCh();if(!n)return alert('كتب السمية أولا');
+name=n;localStorage.setItem('channel',n);document.getElementById('shownName').textContent=n.toUpperCase();
+document.getElementById('home').style.display='none';window.startPreview();};
+document.getElementById('chWatch').onclick=()=>{const n=updCh();if(n)location.href=BASE+'/'+n;};
+document.getElementById('chCopy').onclick=async()=>{const n=updCh();if(n){await navigator.clipboard.writeText(BASE+'/'+n);alert('تنسخ الرابط');}};
 </script></body></html>
