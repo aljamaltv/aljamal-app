@@ -15,5 +15,8 @@
     "@capacitor/cli": "^9.2.1",
     "@capacitor/core": "^9.2.1",
     "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
   }
 }
