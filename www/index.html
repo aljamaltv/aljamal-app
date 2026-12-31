@@ -120,6 +120,14 @@ body.live .tools button{width:56px!important;height:56px!important;border-radius
 body.live #flip{background:#0ea5e9!important}
 body.live #stopBtn{position:fixed!important;left:calc(50% + 77px)!important;right:auto!important;transform:none!important;bottom:26px!important;width:56px!important;height:56px!important;border-radius:50%!important;font-size:24px!important;padding:0!important;z-index:50}
 body.live .audiometer{position:fixed!important;left:14px!important;bottom:26px!important;z-index:50}
+
+/*livemode2*/
+body.live .tools{left:auto!important;right:10px!important;transform:none!important;bottom:auto!important;top:96px!important;flex-direction:column!important;gap:6px!important;background:rgba(20,20,20,.55);padding:6px;border-radius:14px}
+body.live .tools button{width:44px!important;height:44px!important;border-radius:10px!important;font-size:20px!important;background:#2b2f36!important;color:#fff!important}
+body.live #mute{color:#4ade80!important}
+body.live #setBtn{order:1}body.live #flip{order:2}body.live #camBtn{order:3}body.live #mute{order:4}body.live #pip{order:5}
+body.live #stopBtn{left:auto!important;right:16px!important;bottom:auto!important;top:40px!important;width:44px!important;height:44px!important;border-radius:10px!important;font-size:20px!important;background:#2b2f36!important}
+body.live.showpanel .panel{display:block!important;position:fixed!important;inset:auto 10px 10px 10px!important;z-index:60;max-height:60dvh;overflow:auto}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -261,5 +269,15 @@ document.getElementById('chCopy').onclick=async()=>{const n=updCh();if(n){await 
 document.getElementById('stopBtn').textContent='📞';
 document.getElementById('btn').addEventListener('click',()=>document.body.classList.add('live'));
 document.getElementById('stopBtn').addEventListener('click',()=>document.body.classList.remove('live'));
+</script>
+
+<script>
+const tools=document.querySelector('.tools');
+const sb=document.createElement('button');sb.id='setBtn';sb.textContent='⚙️';
+sb.onclick=()=>document.body.classList.toggle('showpanel');tools.appendChild(sb);
+const cb=document.createElement('button');cb.id='camBtn';cb.textContent='📷';
+cb.onclick=()=>{const v=document.querySelector('video');const t=v&&v.srcObject&&v.srcObject.getVideoTracks()[0];if(t){t.enabled=!t.enabled;cb.textContent=t.enabled?'📷':'🚫';cb.style.background=t.enabled?'':'#e50914';}};
+tools.appendChild(cb);
+document.getElementById('stopBtn').addEventListener('click',()=>document.body.classList.remove('showpanel'));
 </script>
 </body></html>
