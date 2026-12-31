@@ -12,7 +12,7 @@ import com.pedro.encoder.input.sources.audio.MicrophoneSource;
 import com.pedro.encoder.input.sources.video.VideoSource;
 import com.pedro.library.generic.GenericStream;
 public class UvcRtmpActivity extends MultiCameraActivity implements ICameraStateCallBack,ConnectChecker{
- AspectRatioTextureView view;SurfaceTexture dummy;MicrophoneSource mic;TextView status;Button btn;String url;
+ AspectRatioTextureView view;TextureView enc;MicrophoneSource mic;TextView status;Button btn;String url;
  MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;
  VideoSource src=new VideoSource(){
   boolean run;
@@ -28,14 +28,18 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   url=getIntent().getStringExtra("url");
+  url=getSharedPreferences("live",0).getString("url",url);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.HORIZONTAL);
-  root.setBackgroundColor(Color.BLACK);
+  root.setBackgroundColor(Color.BLACK);root.setPadding(30,16,150,16);
   FrameLayout f=new FrameLayout(this);
   root.addView(f,new LinearLayout.LayoutParams(0,-1,65));
+  enc=new TextureView(this);f.addView(enc,new FrameLayout.LayoutParams(-1,-1));
   view=new AspectRatioTextureView(this);view.setAspectRatio(16,9);
   FrameLayout.LayoutParams vl=new FrameLayout.LayoutParams(-1,-1);vl.gravity=Gravity.CENTER;f.addView(view,vl);
   status=new TextView(this);status.setTextColor(Color.YELLOW);status.setTextSize(16);
-  status.setBackgroundColor(Color.argb(180,0,0,0));status.setPadding(20,10,20,10);
+  {android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
+   g.setColor(Color.parseColor("#ffd400"));g.setCornerRadius(60);status.setBackground(g);}
+  status.setTextColor(Color.BLACK);status.setPadding(36,10,36,10);
   status.setText("كنتسنى الـ capture... وصلو بـ USB");
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2);
   lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;lp.topMargin=30;f.addView(status,lp);
@@ -43,8 +47,8 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   panel.setBackgroundColor(Color.parseColor("#16181d"));panel.setPadding(24,24,24,24);
   root.addView(panel,new LinearLayout.LayoutParams(0,-1,35));
   TextView title=new TextView(this);title.setText("ALJAMAL LIVE");title.setTextColor(Color.WHITE);
-  title.setTextSize(20);panel.addView(title);
-  Button srcBtn=new Button(this);srcBtn.setText("USB Capture card  USB capture");srcBtn.setTextSize(17);
+  title.setTextSize(18);panel.addView(title);
+  Button srcBtn=new Button(this);srcBtn.setText("USB Capture card");srcBtn.setTextSize(17);
   srcBtn.setOnClickListener(v->say("الكاميرا غادي تزيد من بعد، دابا USB"));{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
    g.setColor(Color.parseColor("#262a33"));g.setCornerRadius(24);
    srcBtn.setBackground(g);srcBtn.setTextColor(Color.WHITE);}
@@ -67,6 +71,13 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   panel.addView(qBtn,qBtnLp);
   TextView proto=new TextView(this);proto.setText("RTMP / SRT / WHIP\n"+url);
   proto.setTextColor(Color.LTGRAY);proto.setTextSize(13);panel.addView(proto);
+  proto.setOnClickListener(v->{android.widget.EditText e=new android.widget.EditText(this);
+   e.setText(url);e.setSingleLine(false);
+   new android.app.AlertDialog.Builder(this).setTitle("رابط البث").setView(e)
+    .setPositiveButton("حفظ",(d,w)->{url=e.getText().toString().trim();
+     getSharedPreferences("live",0).edit().putString("url",url).apply();
+     proto.setText("RTMP / SRT / WHIP\n"+url);say("تحفظ الرابط");})
+    .setNegativeButton("إلغاء",null).show();});
   TextView volT=new TextView(this);volT.setText("Audio Volume");volT.setTextColor(Color.WHITE);
   volT.setTextSize(16);panel.addView(volT);
   SeekBar vol=new SeekBar(this);vol.setMax(100);vol.setProgress(100);
@@ -88,6 +99,7 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
     stream.getGlInterface().setAutoHandleOrientation(false);
     stream.getGlInterface().setAspectRatioMode(com.pedro.encoder.utils.gl.AspectRatioMode.Fill);
     stream.getGlInterface().setForceRender(true,30);
+    if(!stream.isOnPreview())stream.startPreview(enc,qw,qh);
     stream.startStream(url);btn.setText("⏹ STOP STREAM");say("كنتصل...");
    }catch(Throwable e){say("غلط: "+e.getMessage());}
   });
