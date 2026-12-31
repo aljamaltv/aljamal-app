@@ -33,7 +33,7 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   FrameLayout f=new FrameLayout(this);
   root.addView(f,new LinearLayout.LayoutParams(0,-1,65));
   view=new AspectRatioTextureView(this);view.setAspectRatio(16,9);
-  FrameLayout.LayoutParams vl=new FrameLayout.LayoutParams(-1,-2);vl.gravity=Gravity.CENTER;f.addView(view,vl);
+  FrameLayout.LayoutParams vl=new FrameLayout.LayoutParams(-1,-1);vl.gravity=Gravity.CENTER;f.addView(view,vl);
   status=new TextView(this);status.setTextColor(Color.YELLOW);status.setTextSize(16);
   status.setBackgroundColor(Color.argb(180,0,0,0));status.setPadding(20,10,20,10);
   status.setText("كنتسنى الـ capture... وصلو بـ USB");
@@ -44,18 +44,30 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   root.addView(panel,new LinearLayout.LayoutParams(0,-1,35));
   TextView title=new TextView(this);title.setText("ALJAMAL LIVE");title.setTextColor(Color.WHITE);
   title.setTextSize(20);panel.addView(title);
-  Button srcBtn=new Button(this);srcBtn.setText("المصدر: USB capture");srcBtn.setTextSize(17);
-  srcBtn.setOnClickListener(v->say("الكاميرا غادي تزيد من بعد، دابا USB"));panel.addView(srcBtn,new LinearLayout.LayoutParams(-1,110));
-  Button muteBtn=new Button(this);muteBtn.setText("🔊 الصوت خدام");muteBtn.setTextSize(17);
+  Button srcBtn=new Button(this);srcBtn.setText("USB Capture card  USB capture");srcBtn.setTextSize(17);
+  srcBtn.setOnClickListener(v->say("الكاميرا غادي تزيد من بعد، دابا USB"));{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
+   g.setColor(Color.parseColor("#262a33"));g.setCornerRadius(24);
+   srcBtn.setBackground(g);srcBtn.setTextColor(Color.WHITE);}
+  LinearLayout.LayoutParams srcBtnLp=new LinearLayout.LayoutParams(-1,110);srcBtnLp.bottomMargin=18;
+  panel.addView(srcBtn,srcBtnLp);
+  Button muteBtn=new Button(this);muteBtn.setText("🔊 Sound On");muteBtn.setTextSize(17);
   muteBtn.setOnClickListener(v->{muted=!muted;
    if(muted)mic.mute();else mic.unMute();
-   muteBtn.setText(muted?"🔇 الصوت مكتوم":"🔊 الصوت خدام");});panel.addView(muteBtn,new LinearLayout.LayoutParams(-1,110));
-  Button qBtn=new Button(this);qBtn.setText("الجودة: 1080p");qBtn.setTextSize(17);
-  qBtn.setOnClickListener(v->{if(qw==1920){qw=1280;qh=720;qBtn.setText("الجودة: 720p");}
-   else{qw=1920;qh=1080;qBtn.setText("الجودة: 1080p");}});panel.addView(qBtn,new LinearLayout.LayoutParams(-1,110));
+   muteBtn.setText(muted?"🔇 الصوت مكتوم":"🔊 Sound On");});{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
+   g.setColor(Color.parseColor("#262a33"));g.setCornerRadius(24);
+   muteBtn.setBackground(g);muteBtn.setTextColor(Color.WHITE);}
+  LinearLayout.LayoutParams muteBtnLp=new LinearLayout.LayoutParams(-1,110);muteBtnLp.bottomMargin=18;
+  panel.addView(muteBtn,muteBtnLp);
+  Button qBtn=new Button(this);qBtn.setText("Quality 1080p");qBtn.setTextSize(17);
+  qBtn.setOnClickListener(v->{if(qw==1920){qw=1280;qh=720;qBtn.setText("Quality 720p");}
+   else{qw=1920;qh=1080;qBtn.setText("Quality 1080p");}});{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
+   g.setColor(Color.parseColor("#262a33"));g.setCornerRadius(24);
+   qBtn.setBackground(g);qBtn.setTextColor(Color.WHITE);}
+  LinearLayout.LayoutParams qBtnLp=new LinearLayout.LayoutParams(-1,110);qBtnLp.bottomMargin=18;
+  panel.addView(qBtn,qBtnLp);
   TextView proto=new TextView(this);proto.setText("RTMP / SRT / WHIP\n"+url);
   proto.setTextColor(Color.LTGRAY);proto.setTextSize(13);panel.addView(proto);
-  TextView volT=new TextView(this);volT.setText("مستوى الصوت");volT.setTextColor(Color.WHITE);
+  TextView volT=new TextView(this);volT.setText("Audio Volume");volT.setTextColor(Color.WHITE);
   volT.setTextSize(16);panel.addView(volT);
   SeekBar vol=new SeekBar(this);vol.setMax(100);vol.setProgress(100);
   vol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
@@ -63,12 +75,13 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
    public void onStartTrackingTouch(SeekBar b){} public void onStopTrackingTouch(SeekBar b){}});
   panel.addView(vol,new LinearLayout.LayoutParams(-1,90));
   View sp=new View(this);panel.addView(sp,new LinearLayout.LayoutParams(-1,0,1));
-  btn=new Button(this);btn.setText("🔴 بدا البث");btn.setTextSize(22);
-  btn.setPadding(30,40,30,40);btn.setBackgroundColor(Color.parseColor("#e50914"));btn.setTextColor(Color.WHITE);
+  btn=new Button(this);btn.setText("🔴 START STREAM");btn.setTextSize(22);
+  btn.setPadding(30,40,30,40);{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
+   g.setColor(Color.parseColor("#e50914"));g.setCornerRadius(24);btn.setBackground(g);}btn.setTextColor(Color.WHITE);
   panel.addView(btn,new LinearLayout.LayoutParams(-1,-2));
   mic=new MicrophoneSource();stream=new GenericStream(this,this,src,mic);
   btn.setOnClickListener(v->{
-   if(stream.isStreaming()){stream.stopStream();btn.setText("🔴 بدا البث");say("وقف البث");}
+   if(stream.isStreaming()){stream.stopStream();btn.setText("🔴 START STREAM");say("STOP STREAM");}
    else if(!camOpen)say("الـ capture باقي ما تفتحش");
    else try{
     stream.prepareVideo(qw,qh,30,qw>1280?6000000:3000000);stream.prepareAudio(128000,true,44100);
@@ -77,7 +90,7 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
     stream.getGlInterface().setForceRender(true,30);
     if(!stream.isOnPreview()){dummy=new SurfaceTexture(0);dummy.setDefaultBufferSize(qw,qh);
      stream.startPreview(dummy,qw,qh);}
-    stream.startStream(url);btn.setText("⏹ وقف البث");say("كنتصل...");
+    stream.startStream(url);btn.setText("⏹ STOP STREAM");say("كنتصل...");
    }catch(Throwable e){say("غلط: "+e.getMessage());}
   });
   return root;
@@ -89,11 +102,11 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   c.openCamera(view,new CameraRequest.Builder().setPreviewWidth(1920).setPreviewHeight(1080).create());}
  protected void onCameraDisConnected(MultiCameraClient.ICamera c){c.closeCamera();}
  public void onCameraState(MultiCameraClient.ICamera c,State s,String m){
-  camOpen=(s==State.OPENED);say(camOpen?"✅ الـ capture خدام، ضغط بدا البث":s+" "+(m==null?"":m));}
+  camOpen=(s==State.OPENED);say(camOpen?"✅ الـ capture خدام، ضغط START STREAM":s+" "+(m==null?"":m));}
  public void onConnectionStarted(String u){say("كنتصل...");}
  public void onConnectionSuccess(){startT=System.currentTimeMillis();say("🔴 في المباشر");}
- public void onConnectionFailed(String r){say("فشل الاتصال: "+r);runOnUiThread(()->btn.setText("🔴 بدا البث"));}
- public void onDisconnect(){say("تقطع الاتصال");}
+ public void onConnectionFailed(String r){say("فشل الاتصال: "+r);runOnUiThread(()->btn.setText("🔴 START STREAM"));}
+ public void onDisconnect(){say("Disconnected");}
  public void onAuthError(){say("غلط في الكود / stream key");}
  public void onAuthSuccess(){say("الكود تقبل");}
  public void onNewBitrate(long br){long e=startT>0?(System.currentTimeMillis()-startT)/1000:0;
