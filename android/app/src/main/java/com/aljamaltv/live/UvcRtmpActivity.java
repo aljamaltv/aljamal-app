@@ -93,7 +93,7 @@ public class UvcRtmpActivity extends Activity implements ConnectChecker{
   helper=new CameraHelper();
   helper.setStateCallback(new ICameraHelper.StateCallback(){
    public void onAttach(UsbDevice d){say("تلقى: "+d.getProductName());helper.selectDevice(d);}
-   public void onDeviceOpen(UsbDevice d,boolean f){helper.openCamera(null);}
+   public void onDeviceOpen(UsbDevice d,boolean f){helper.openCamera((com.serenegiant.usb.Size)null);}
    public void onCameraOpen(UsbDevice d){camOpen=true;helper.startPreview();
     if(view.getSurfaceTexture()!=null)helper.addSurface(view.getSurfaceTexture(),false);
     say("✅ الـ capture خدام، ضغط START STREAM");}
