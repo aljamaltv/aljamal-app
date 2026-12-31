@@ -189,6 +189,13 @@ body:not(.live) .stage{margin-top:44px;height:56dvh!important}
 body:not(.live) #decor{left:50%;right:auto;transform:translateX(-50%);width:150px;height:150px;border-radius:22px}
 #decor img{width:118px;height:118px;object-fit:contain}
 body:not(.live) .stage{margin-top:170px;height:40dvh!important}
+
+/*livemode16*/
+#decor{display:none!important}
+body:not(.live) .stage{margin:10px auto!important;height:52dvh!important;width:min(94vw,52dvh)!important;border:2px solid rgba(229,9,20,.6)!important;border-radius:18px!important;overflow:hidden;background:#000}
+@media (orientation:landscape){
+ body:not(.live) .stage{height:calc(100dvh - 20px)!important;width:auto!important;margin:10px!important}
+}
 </style></head><body>
 <main class="app">
 <section class="stage">
