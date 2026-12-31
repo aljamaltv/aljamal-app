@@ -144,6 +144,14 @@ body.live #chatBtn,body.live #spkBtn,body.live #pip{display:none!important}
 body.live #mute{order:1;color:#4ade80!important}
 body.live #camBtn{order:2}body.live #flip{order:3;background:#2b2f36!important}body.live #setBtn{order:4}
 body.live #stopBtn{left:calc(50% + 84px)!important;right:auto!important;top:auto!important;bottom:24px!important;width:44px!important;height:40px!important;border-radius:9px!important;font-size:19px!important;background:#2b2f36!important;color:#ef4444!important}
+
+/*livemode6*/
+body.live .tools button,body.live #stopBtn{display:flex!important;align-items:center;justify-content:center}
+body.live .tools svg,body.live #stopBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.live #mute{color:#4ade80!important}
+body.live #camBtn,body.live #flip,body.live #setBtn{color:#fff!important}
+body.live #stopBtn{color:#ef4444!important}
+body.live #setBtn.on{background:#f59e0b!important;color:#fff!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -304,5 +312,19 @@ ch.onclick=()=>{const s=document.getElementById('share');if(s)s.click();};t2.app
 const sp=document.createElement('button');sp.id='spkBtn';sp.textContent='🔊';
 sp.onclick=()=>{const v=document.querySelector('video');v.muted=!v.muted;sp.textContent=v.muted?'🔇':'🔊';};t2.appendChild(sp);
 document.getElementById('camBtn').textContent='📹';
+</script>
+
+<script>
+const I={
+mic:'<svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>',
+cam:'<svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+flip:'<svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+phone:'<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'};
+const setI=(id,k)=>{const e=document.getElementById(id);if(e)e.innerHTML=I[k];};
+setI('mute','mic');setI('camBtn','cam');setI('flip','flip');setI('setBtn','gear');setI('stopBtn','phone');
+document.getElementById('camBtn').addEventListener('click',()=>setTimeout(()=>setI('camBtn','cam'),50));
+document.getElementById('mute').addEventListener('click',()=>setTimeout(()=>setI('mute','mic'),50));
+document.getElementById('setBtn').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
 </script>
 </body></html>
