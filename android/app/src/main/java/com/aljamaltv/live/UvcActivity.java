@@ -55,7 +55,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         c.setCameraStateCallBack(this);
         c.addPreviewDataCallBack(this);
         c.openCamera(view,new CameraRequest.Builder()
-            .setPreviewWidth(1280).setPreviewHeight(720).create());
+            .setPreviewWidth(1920).setPreviewHeight(1080).create());
     }
     protected void onCameraDisConnected(MultiCameraClient.ICamera c){c.closeCamera();}
     public void onCameraState(MultiCameraClient.ICamera c,State s,String m){
@@ -102,7 +102,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext()))
                     .createPeerConnectionFactory();
                 say("2 factory واجد");vsrc=factory.createVideoSource(false);
-                obs=vsrc.getCapturerObserver(); obs.onCapturerStarted(true); vsrc.adaptOutputFormat(1280,720,30);
+                obs=vsrc.getCapturerObserver(); obs.onCapturerStarted(true); vsrc.adaptOutputFormat(1920,1080,30);
                 VideoTrack vt=factory.createVideoTrack("v",vsrc);
                 AudioSource asrc=factory.createAudioSource(new MediaConstraints());
                 AudioTrack at=factory.createAudioTrack("a",asrc);

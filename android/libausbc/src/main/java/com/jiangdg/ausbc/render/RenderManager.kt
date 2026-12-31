@@ -132,7 +132,7 @@ class RenderManager(
                     mHeight = second as Int
                     mCameraRender?.setSize(mWidth, mHeight)
                     mScreenRender?.setSize(mWidth, mHeight)
-                    mCaptureRender?.setSize(1280, 720)
+                    mCaptureRender?.setSize(1920, 1080)
                     mCameraSurfaceTexture?.setDefaultBufferSize(mWidth, mHeight)
                 }
             }
