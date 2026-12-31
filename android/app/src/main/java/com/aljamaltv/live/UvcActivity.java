@@ -43,7 +43,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-2,-2); sp.gravity=Gravity.TOP|Gravity.START; sp.topMargin=60; sp.leftMargin=30; f.addView(stats,sp);
         new Thread(()->{while(true){try{Thread.sleep(1000);}catch(Exception e){}
           if(pc==null)continue; pc.getStats(rep->{ long bytes=0; String fps="-",dim="-",codec="-";
-            for(RTCStats st:rep.getStatsMap().values()){ if(st.getType().equals("codec")&&String.valueOf(st.getMembers().get("mimeType")).startsWith("video"))codec=String.valueOf(st.getMembers().get("mimeType"))+" "+st.getMembers().get("sdpFmtpLine"); if(st.getType().equals("outbound-rtp")&&"video".equals(String.valueOf(st.getMembers().get("kind")))){
+            for(RTCStats st:rep.getStatsMap().values()){ if(st.getType().equals("codec")&&String.valueOf(st.getMembers().get("mimeType")).startsWith("video"))codec=String.valueOf(st.getMembers().get("mimeType")); if(st.getType().equals("outbound-rtp")&&"video".equals(String.valueOf(st.getMembers().get("kind")))){
               Object bs=st.getMembers().get("bytesSent"); if(bs instanceof Number)bytes=((Number)bs).longValue();
               fps=String.valueOf(st.getMembers().get("framesPerSecond")); dim=st.getMembers().get("frameWidth")+"x"+st.getMembers().get("frameHeight");}}
             long now=System.currentTimeMillis(); double mbps=lastT>0?(bytes-lastBytes)*8.0/(now-lastT)/1000:0; lastBytes=bytes; lastT=now;
@@ -173,10 +173,11 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         }).start();
     }
     static String preferH264(String sdp){
-        java.util.Set<String> h264=new java.util.HashSet<>();
-        for(String l:sdp.split("\r\n")){ java.util.regex.Matcher m=java.util.regex.Pattern.compile("a=rtpmap:(\\d+) H264/").matcher(l); if(m.find())h264.add(m.group(1)); }
+        java.util.Map<String,Integer> h264=new java.util.HashMap<>();
+        for(String l:sdp.split("\r\n")){ java.util.regex.Matcher m=java.util.regex.Pattern.compile("a=rtpmap:(\\d+) H264/").matcher(l); if(m.find())h264.put(m.group(1),0); }
+        for(String l:sdp.split("\r\n")){ java.util.regex.Matcher m=java.util.regex.Pattern.compile("a=fmtp:(\\d+).*profile-level-id=([0-9a-fA-F]{6})").matcher(l); if(m.find()&&h264.containsKey(m.group(1)))h264.put(m.group(1),Integer.parseInt(m.group(2).substring(4),16)); }
         StringBuilder out=new StringBuilder();
-        for(String l:sdp.split("\r\n")){ if(l.startsWith("m=video ")){ String[] t=l.split(" "); java.util.List<String> pts=new java.util.ArrayList<>(); for(int i=3;i<t.length;i++)pts.add(t[i]); pts.sort((a,b)->(h264.contains(b)?1:0)-(h264.contains(a)?1:0)); l=t[0]+" "+t[1]+" "+t[2]+" "+String.join(" ",pts); } out.append(l).append("\r\n"); }
+        for(String l:sdp.split("\r\n")){ if(l.startsWith("m=video ")){ String[] t=l.split(" "); java.util.List<String> pts=new java.util.ArrayList<>(); for(int i=3;i<t.length;i++)pts.add(t[i]); pts.sort((a,b)->h264.getOrDefault(b,-1)-h264.getOrDefault(a,-1)); l=t[0]+" "+t[1]+" "+t[2]+" "+String.join(" ",pts); } out.append(l).append("\r\n"); }
         return out.toString();
     }
     void stopLive(){
