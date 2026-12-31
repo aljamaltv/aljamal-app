@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
     AspectRatioTextureView view; TextView status; Button liveBtn;
-    String name=""; boolean live,feed=false, camOpen=false; int fc=0;
+    String name=""; boolean live,feed=false, camOpen=false; int fc=0; java.util.concurrent.atomic.AtomicBoolean convBusy=new java.util.concurrent.atomic.AtomicBoolean(); java.util.concurrent.ExecutorService convEx=java.util.concurrent.Executors.newSingleThreadExecutor();
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl;
     protected View getRootView(LayoutInflater i){
@@ -64,7 +64,9 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
     public void onPreviewData(byte[] data,int w,int h,DataFormat fmt){
         if(++fc%90==0)say("frame "+fc+" "+fmt+" "+w+"x"+h+" feed="+feed);
         if(!feed||obs==null||data==null||fmt!=DataFormat.RGBA||data.length<w*h*4)return;
-        try{
+        if(!convBusy.compareAndSet(false,true))return;
+        final byte[] d=data.clone(); data=d;
+        convEx.execute(()->{ try{
             int W=w&~1,H=h&~1;
             JavaI420Buffer buf=JavaI420Buffer.allocate(W,H);
             ByteBuffer Y=buf.getDataY(),U=buf.getDataU(),V=buf.getDataV();
@@ -84,7 +86,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
             VideoFrame frame=new VideoFrame(buf,0,android.os.SystemClock.elapsedRealtimeNanos());
             obs.onFrameCaptured(frame);
             frame.release();
-        }catch(Throwable e){}
+        }catch(Throwable e){} finally{convBusy.set(false);} });
     }
     void startLive(){
         if(name.isEmpty()){say("ما كايناش سمية القناة");return;}
