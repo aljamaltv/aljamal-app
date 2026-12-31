@@ -19,12 +19,12 @@ import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
-    AspectRatioTextureView view; TextView status; Button liveBtn;
+    AspectRatioTextureView view; TextView status,stats; long lastBytes,lastT; Button liveBtn;
     String name=""; boolean live,feed=false, camOpen=false; int fc=0; java.util.concurrent.atomic.AtomicBoolean convBusy=new java.util.concurrent.atomic.AtomicBoolean(); java.util.concurrent.ExecutorService convEx=java.util.concurrent.Executors.newSingleThreadExecutor();
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl;
     protected View getRootView(LayoutInflater i){
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); egl=EglBase.create(); name=getIntent().getStringExtra("name"); if(name==null)name="";
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); egl=EglBase.create(); name=getIntent().getStringExtra("name"); if(name==null)name="";
         FrameLayout f=new FrameLayout(this); f.setBackgroundColor(Color.BLACK);
         view=new AspectRatioTextureView(this);
         view.setAspectRatio(16,9); FrameLayout.LayoutParams vl=new FrameLayout.LayoutParams(-1,-2); vl.gravity=Gravity.CENTER; f.addView(view,vl);
@@ -39,6 +39,16 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-2,-2);
         bp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL; bp.bottomMargin=160;
         f.addView(liveBtn,bp);
+        stats=new TextView(this); stats.setTextColor(Color.WHITE); stats.setTextSize(16); stats.setBackgroundColor(Color.argb(180,0,0,0)); stats.setPadding(25,12,25,12); stats.setText("stats: -");
+        FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-2,-2); sp.gravity=Gravity.TOP|Gravity.START; sp.topMargin=60; sp.leftMargin=30; f.addView(stats,sp);
+        new Thread(()->{while(true){try{Thread.sleep(1000);}catch(Exception e){}
+          if(pc==null)continue; pc.getStats(rep->{ long bytes=0; String fps="-",dim="-";
+            for(RTCStats st:rep.getStatsMap().values()){ if(st.getType().equals("outbound-rtp")&&"video".equals(String.valueOf(st.getMembers().get("kind")))){
+              Object bs=st.getMembers().get("bytesSent"); if(bs instanceof Number)bytes=((Number)bs).longValue();
+              fps=String.valueOf(st.getMembers().get("framesPerSecond")); dim=st.getMembers().get("frameWidth")+"x"+st.getMembers().get("frameHeight");}}
+            long now=System.currentTimeMillis(); double mbps=lastT>0?(bytes-lastBytes)*8.0/(now-lastT)/1000:0; lastBytes=bytes; lastT=now;
+            final String t=String.format("⬆ %.2f Mbps  %s fps  %s  %s",mbps,fps,dim,name);
+            runOnUiThread(()->stats.setText(t));});}}).start();
         Button back=new Button(this); back.setText("⬅ رجوع");
         back.setOnClickListener(v->{stopLive();finish();});
         FrameLayout.LayoutParams kp=new FrameLayout.LayoutParams(-2,-2);
