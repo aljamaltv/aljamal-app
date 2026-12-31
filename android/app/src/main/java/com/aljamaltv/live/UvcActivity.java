@@ -62,17 +62,23 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         camOpen=(s==State.OPENED);
         say(camOpen?"✅ الكاميرا خدامة - "+name:s+" "+(m==null?"":m));}
     public void onPreviewData(byte[] data,int w,int h,DataFormat fmt){
-        if(++fc%90==0)say("frame "+fc+" "+fmt+" "+w+"x"+h+" feed="+feed); if(!feed||obs==null||data==null||fmt!=DataFormat.NV21||data.length<w*h*3/2)return;
+        if(++fc%90==0)say("frame "+fc+" "+fmt+" "+w+"x"+h+" feed="+feed);
+        if(!feed||obs==null||data==null||fmt!=DataFormat.RGBA||data.length<w*h*4)return;
         try{
-            JavaI420Buffer buf=JavaI420Buffer.allocate(w,h);
-            ByteBuffer y=buf.getDataY(),u=buf.getDataU(),v=buf.getDataV();
-            y.put(data,0,w*h);
-            int cw=w/2,ch=h/2;
-            for(int r=0;r<ch;r++){
-                int base=w*h+r*w;
-                for(int col=0;col<cw;col++){
-                    v.put(r*buf.getStrideV()+col,data[base+col*2]);
-                    u.put(r*buf.getStrideU()+col,data[base+col*2+1]);
+            int W=w&~1,H=h&~1;
+            JavaI420Buffer buf=JavaI420Buffer.allocate(W,H);
+            ByteBuffer Y=buf.getDataY(),U=buf.getDataU(),V=buf.getDataV();
+            for(int r=0;r<H;r++){
+                int row=r*w*4, yr=r*buf.getStrideY();
+                for(int c=0;c<W;c++){
+                    int i=row+c*4, R=data[i]&255,G=data[i+1]&255,B=data[i+2]&255;
+                    Y.put(yr+c,(byte)((66*R+129*G+25*B+128>>8)+16));
+                    if((r&1)==0&&(c&1)==0){
+                        int u=(-38*R-74*G+112*B+128>>8)+128;
+                        int v=(112*R-94*G-18*B+128>>8)+128;
+                        U.put((r/2)*buf.getStrideU()+c/2,(byte)u);
+                        V.put((r/2)*buf.getStrideV()+c/2,(byte)v);
+                    }
                 }
             }
             VideoFrame frame=new VideoFrame(buf,0,android.os.SystemClock.elapsedRealtimeNanos());
