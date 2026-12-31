@@ -167,6 +167,13 @@ body:not(.live) #chatBtn,body:not(.live) #spkBtn,body:not(.live) #pip{display:no
 /*livemode9*/
 .guestname{position:fixed!important;right:10px!important;left:auto!important;bottom:18px!important;top:auto!important;z-index:40!important}
 body.live .audiometer{left:50%!important;transform:translateX(-50%);bottom:72px!important}
+
+/*livemode10*/
+body:not(.live) .guestname{display:none!important}
+body.live .tools,body.live #stopBtn{z-index:70!important}
+body.live.showpanel .panel{bottom:76px!important;z-index:60!important}
+body:not(.live) .stage{height:62dvh!important}
+.guestname{transform:none!important;max-width:40vw}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -346,5 +353,10 @@ document.getElementById('setBtn').addEventListener('click',e=>e.currentTarget.cl
 <script>
 const g=[...document.querySelectorAll('div,span')].filter(e=>e.textContent.includes('ضيف مباشر')).sort((a,b)=>a.textContent.length-b.textContent.length)[0];
 if(g)g.classList.add('guestname');
+</script>
+
+<script>
+const gn=document.querySelector('.guestname');
+if(gn)document.body.appendChild(gn);
 </script>
 </body></html>
