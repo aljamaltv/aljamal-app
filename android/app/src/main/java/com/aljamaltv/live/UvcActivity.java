@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
     AspectRatioTextureView view; TextView status; Button liveBtn;
-    String name=""; boolean live=false, camOpen=false;
+    String name=""; boolean live,feed=false, camOpen=false;
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl;
     protected View getRootView(LayoutInflater i){
@@ -62,7 +62,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         camOpen=(s==State.OPENED);
         say(camOpen?"✅ الكاميرا خدامة - "+name:s+" "+(m==null?"":m));}
     public void onPreviewData(byte[] data,int w,int h,DataFormat fmt){
-        if(!live||obs==null||data==null||fmt!=DataFormat.NV21||data.length<w*h*3/2)return;
+        if(!feed||obs==null||data==null||fmt!=DataFormat.NV21||data.length<w*h*3/2)return;
         try{
             JavaI420Buffer buf=JavaI420Buffer.allocate(w,h);
             ByteBuffer y=buf.getDataY(),u=buf.getDataU(),v=buf.getDataV();
@@ -145,7 +145,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 if(code>=300){say("السيرفر رفض: "+code+" "+sb);return;}
                 pc.setRemoteDescription(new SdpObserver(){
                     public void onCreateSuccess(SessionDescription s){}
-                    public void onSetSuccess(){say("🔴 كنبث - "+name);}
+                    public void onSetSuccess(){feed=true;say("🔴 كنبث - "+name);}
                     public void onCreateFailure(String e){}
                     public void onSetFailure(String e){say("Answer: "+e);}
                 },new SessionDescription(SessionDescription.Type.ANSWER,sb.toString()));
@@ -153,7 +153,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         }).start();
     }
     void stopLive(){
-        live=false; obs=null;
+        live=false; feed=false; obs=null;
         runOnUiThread(()->liveBtn.setText("🔴 بدء البث"));
         if(pc!=null){pc.close();pc=null;}
         say("تحبس البث");
