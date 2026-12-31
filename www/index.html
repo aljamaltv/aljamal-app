@@ -215,6 +215,11 @@ video{object-fit:contain!important}
 @media (orientation:landscape){
  body:not(.live) .stage{aspect-ratio:16/9!important;height:auto!important;width:min(calc(100vw - 380px),calc((100dvh - 24px)*16/9))!important;margin:10px!important}
 }
+
+/*livemode20*/
+body.live #pip{display:flex!important;order:5;color:#fff!important}
+body.live .tools{transform:translateX(-153px)!important}
+body.live #stopBtn{left:calc(50% + 103px)!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -442,5 +447,17 @@ clean();new MutationObserver(clean).observe(document.body,{childList:true,subtre
 const dc2=document.getElementById('decor');
 const lg=document.querySelector('img');
 if(dc2&&lg)dc2.innerHTML='<img src="'+lg.src+'">';
+</script>
+
+<script>
+const pip=document.getElementById('pip');
+pip.innerHTML='<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" fill="currentColor" stroke="none"/></svg>';
+const goPip=async()=>{const v=document.querySelector('video');
+ try{if(document.pictureInPictureElement)await document.exitPictureInPicture();
+ else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');
+ else await v.requestPictureInPicture();}catch(e){}};
+pip.onclick=goPip;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&document.body.classList.contains('live'))goPip();});
 </script>
 </body></html>
