@@ -120,12 +120,12 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 if(!p.encodings.isEmpty()){p.encodings.get(0).maxBitrateBps=6000000; sender.setParameters(p);}
                 CountDownLatch offered=new CountDownLatch(1);
                 final SessionDescription[] offer=new SessionDescription[1];
-                pc.createOffer(new SdpObserver(){
-                    public void onCreateSuccess(SessionDescription s){offer[0]=s;pc.setLocalDescription(new SdpObserver(){
+                try{ pc.createOffer(new SdpObserver(){
+                    public void onCreateSuccess(SessionDescription s){say("4b offer واجد");offer[0]=s;pc.setLocalDescription(new SdpObserver(){
                         public void onCreateSuccess(SessionDescription x){}
-                        public void onSetSuccess(){offered.countDown();}
+                        public void onSetSuccess(){say("4c local تحط");offered.countDown();}
                         public void onCreateFailure(String e){offered.countDown();}
-                        public void onSetFailure(String e){offered.countDown();}
+                        public void onSetFailure(String e){say("4x setLocal فشل: "+e);offered.countDown();}
                     },s);}
                     public void onSetSuccess(){}
                     public void onCreateFailure(String e){say("Offer: "+e);offered.countDown();}
