@@ -128,6 +128,14 @@ body.live #mute{color:#4ade80!important}
 body.live #setBtn{order:1}body.live #flip{order:2}body.live #camBtn{order:3}body.live #mute{order:4}body.live #pip{order:5}
 body.live #stopBtn{left:auto!important;right:16px!important;bottom:auto!important;top:40px!important;width:44px!important;height:44px!important;border-radius:10px!important;font-size:20px!important;background:#2b2f36!important}
 body.live.showpanel .panel{display:block!important;position:fixed!important;inset:auto 10px 10px 10px!important;z-index:60;max-height:60dvh;overflow:auto}
+
+/*livemode4*/
+body.live .tools{transform:translateX(-178px)!important;bottom:18px!important;gap:6px!important;background:rgba(25,25,25,.75)!important;padding:6px!important;border-radius:14px!important}
+body.live .tools button{width:44px!important;height:40px!important;border-radius:9px!important;font-size:19px!important;background:#2b2f36!important;color:#fff!important}
+body.live #mute{color:#5eead4!important}
+body.live #pip{display:none!important}
+body.live #chatBtn{order:0}body.live #spkBtn{order:1}body.live #mute{order:2}body.live #camBtn{order:3}body.live #flip{order:4}body.live #setBtn{order:5}
+body.live #stopBtn{left:calc(50% + 134px)!important;bottom:24px!important;width:44px!important;height:40px!important;border-radius:9px!important;font-size:19px!important;background:#2b2f36!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -279,5 +287,14 @@ const cb=document.createElement('button');cb.id='camBtn';cb.textContent='📷';
 cb.onclick=()=>{const v=document.querySelector('video');const t=v&&v.srcObject&&v.srcObject.getVideoTracks()[0];if(t){t.enabled=!t.enabled;cb.textContent=t.enabled?'📷':'🚫';cb.style.background=t.enabled?'':'#e50914';}};
 tools.appendChild(cb);
 document.getElementById('stopBtn').addEventListener('click',()=>document.body.classList.remove('showpanel'));
+</script>
+
+<script>
+const t2=document.querySelector('.tools');
+const ch=document.createElement('button');ch.id='chatBtn';ch.textContent='💬';
+ch.onclick=()=>{const s=document.getElementById('share');if(s)s.click();};t2.appendChild(ch);
+const sp=document.createElement('button');sp.id='spkBtn';sp.textContent='🔊';
+sp.onclick=()=>{const v=document.querySelector('video');v.muted=!v.muted;sp.textContent=v.muted?'🔇':'🔊';};t2.appendChild(sp);
+document.getElementById('camBtn').textContent='📹';
 </script>
 </body></html>
