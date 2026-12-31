@@ -19,7 +19,7 @@ import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
-    AspectRatioTextureView view; TextView status,stats; ProgressBar meterL,meterR; android.media.AudioRecord monRec; volatile boolean monRun; long lastBytes,lastT; Button liveBtn,recBtn; android.media.MediaRecorder recorder; android.net.Uri recUri; boolean recording;
+    AspectRatioTextureView view; TextView status,stats; ProgressBar meterL,meterR; android.media.AudioRecord monRec; volatile boolean monRun; long lastBytes,lastT; Button liveBtn,recBtn; TextView recInd; long recStart; android.media.MediaRecorder recorder; android.net.Uri recUri; boolean recording;
     String name=""; boolean live,feed=false, camOpen=false; int fc=0; java.util.concurrent.atomic.AtomicBoolean convBusy=new java.util.concurrent.atomic.AtomicBoolean(); java.util.concurrent.ExecutorService convEx=java.util.concurrent.Executors.newSingleThreadExecutor();
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl; MultiCameraClient.ICamera cam; SurfaceTextureHelper helper;
@@ -59,7 +59,10 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         recBtn=new Button(this); recBtn.setText("⏺ تسجيل"); recBtn.setTextSize(20); recBtn.setPadding(35,30,35,30);
         recBtn.setBackgroundColor(Color.argb(200,40,40,40)); recBtn.setTextColor(Color.WHITE);
         recBtn.setOnClickListener(v->{ if(recording)stopRecord(); else startRecord(); });
-        FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,-2); rp.gravity=Gravity.BOTTOM|Gravity.END; rp.bottomMargin=160; rp.rightMargin=30; f.addView(recBtn,rp);
+        FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,-2); rp.gravity=Gravity.BOTTOM|Gravity.RIGHT; rp.bottomMargin=240; rp.rightMargin=50; f.addView(recBtn,rp);
+        recInd=new TextView(this); recInd.setText("● REC 00:00"); recInd.setTextColor(Color.RED); recInd.setTextSize(22);
+        recInd.setBackgroundColor(Color.argb(180,0,0,0)); recInd.setPadding(25,10,25,10); recInd.setVisibility(View.INVISIBLE);
+        FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(-2,-2); ip.gravity=Gravity.TOP|Gravity.RIGHT; ip.topMargin=60; ip.rightMargin=30; f.addView(recInd,ip);
         Button back=new Button(this); back.setText("⬅ رجوع");
         back.setOnClickListener(v->{stopLive();finish();});
         FrameLayout.LayoutParams kp=new FrameLayout.LayoutParams(-2,-2);
@@ -153,11 +156,16 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 if(d.getType()==android.media.AudioDeviceInfo.TYPE_USB_DEVICE||d.getType()==android.media.AudioDeviceInfo.TYPE_USB_HEADSET){recorder.setPreferredDevice(d);break;}
             recorder.prepare();
             cam.startRenderCodec2(recorder.getSurface(),1920,1080);
-            recorder.start(); recording=true; recBtn.setText("⏹ حبس التسجيل"); say("⏺ كنسجل داخل الهاتف: Movies/AlJamal/"+fn);
+            recorder.start(); recording=true; recStart=System.currentTimeMillis();
+            runOnUiThread(()->{recInd.setVisibility(View.VISIBLE);});
+            new Thread(()->{ while(recording){ long t=(System.currentTimeMillis()-recStart)/1000;
+                final String txt=String.format("● REC %02d:%02d",t/60,t%60); final boolean on=(t%2==0);
+                runOnUiThread(()->{recInd.setText(txt); recInd.setTextColor(on?Color.RED:Color.argb(120,255,0,0));});
+                try{Thread.sleep(500);}catch(Exception e){} } }).start(); recBtn.setText("⏹ حبس التسجيل"); say("⏺ كنسجل داخل الهاتف: Movies/AlJamal/"+fn);
         }catch(Throwable e){ say("خطأ التسجيل: "+e); try{if(recorder!=null)recorder.release();}catch(Throwable x){} recorder=null; if(!live)startMonitor(); }
     }
     void stopRecord(){
-        recording=false; recBtn.setText("⏺ تسجيل");
+        recording=false; recBtn.setText("⏺ تسجيل"); if(recInd!=null)recInd.setVisibility(View.INVISIBLE);
         try{ if(cam!=null)cam.stopRenderCodec2(); }catch(Throwable e){}
         try{ if(recorder!=null){recorder.stop();recorder.release();} }catch(Throwable e){say("حبس التسجيل: "+e);}
         recorder=null;
