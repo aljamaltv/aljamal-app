@@ -257,6 +257,11 @@ body.live #stopBtn{order:99!important}
 /*livemode27*/
 .tools button.off{color:#ff3b30!important;background:rgba(255,59,48,.18)!important;position:relative!important}
 .tools button.off::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:2px;background:#ff3b30;transform:rotate(-35deg);border-radius:2px}
+
+/*livemode28*/
+.tools button.off{background:#ff3b30!important;outline:2px solid #ff3b30!important}
+.tools button.off svg,.tools button.off svg *{color:#fff!important;fill:#fff!important;stroke:#fff!important}
+.tools button.off::after{z-index:5!important;background:#fff!important;height:3px!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -572,5 +577,20 @@ setInterval(()=>{
  if(c)b[1].classList.toggle('off',!c.enabled);
  b[2]&&b[2].classList.remove('off');
 },300);
+</script>
+
+<script>
+/*offstate3*/
+let micOff3=false;
+document.addEventListener('click',e=>{
+ const t=document.querySelector('.tools');if(!t)return;
+ const b=[...t.querySelectorAll('button')].filter(x=>x.id!=='pip'&&x.id!=='stopBtn'&&x.offsetParent!==null);
+ if(b[0]&&e.target.closest('button')===b[0])micOff3=!micOff3;
+},true);
+setInterval(()=>{
+ const t=document.querySelector('.tools');if(!t)return;
+ const b=[...t.querySelectorAll('button')].filter(x=>x.id!=='pip'&&x.id!=='stopBtn'&&x.offsetParent!==null);
+ if(b[0])b[0].classList.toggle('off',micOff3);
+},200);
 </script>
 </body></html>
