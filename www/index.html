@@ -234,6 +234,13 @@ body.live .tools{transform:translateX(-50%)!important;left:50%!important}
 /*livemode23*/
 body.live .tools{transform:translateX(-50%)!important;left:50%!important}
 body.live #stopBtn{position:static!important;transform:none!important;margin:0!important}
+
+/*livemode24*/
+@media (orientation:portrait){
+ body:not(.live) .stage{aspect-ratio:9/16!important;height:auto!important;width:38vw!important;flex:0 0 38vw!important;margin:0 6px!important}
+ body:not(.live) .panel{flex:1!important;min-width:0!important}
+ body:not(.live) select{width:100%!important;max-width:100%!important;text-overflow:ellipsis!important}
+}
 </style></head><body>
 <main class="app">
 <section class="stage">
