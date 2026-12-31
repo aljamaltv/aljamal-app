@@ -256,7 +256,7 @@ class AspectRatioGLSurfaceView : GLSurfaceView, GLSurfaceView.Renderer,
     }
 
     interface OnSurfaceLifecycleListener {
-        fun onSurfaceCreated(surface: SurfaceTexture)
+        fun onSurfaceCreated(surface: SurfaceTexture?)
         fun onSurfaceDestroyed()
     }
 

@@ -506,7 +506,7 @@ class RenderManager(
          *
          * @param surfaceTexture camera render surface texture
          */
-        fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture)
+        fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture?)
     }
 
     companion object {
