@@ -473,4 +473,23 @@ pip2.onclick=async()=>{const v=document.querySelector('video');
   else await v.requestPictureInPicture();
  }catch(e){}};
 </script>
+
+<script>
+/*pipfix2*/
+const pv=document.createElement('video');
+pv.muted=true;pv.playsInline=true;pv.autoplay=true;
+pv.style.cssText='position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;bottom:0;right:0';
+document.body.appendChild(pv);
+document.getElementById('pip').onclick=async()=>{
+ const v=document.querySelector('.stage video')||document.querySelector('video');
+ if(!v||!v.srcObject)return;
+ if(pv.webkitPresentationMode==='picture-in-picture'){pv.webkitSetPresentationMode('inline');return;}
+ pv.srcObject=new MediaStream(v.srcObject.getVideoTracks());
+ try{await pv.play();}catch(e){}
+ try{
+  if(pv.webkitSetPresentationMode)pv.webkitSetPresentationMode('picture-in-picture');
+  else await pv.requestPictureInPicture();
+ }catch(e){}
+};
+</script>
 </body></html>
