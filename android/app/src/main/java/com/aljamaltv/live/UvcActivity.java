@@ -99,7 +99,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 AudioSource asrc=factory.createAudioSource(new MediaConstraints());
                 AudioTrack at=factory.createAudioTrack("a",asrc);
                 List<PeerConnection.IceServer> ice=Arrays.asList(
-                    PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer());
+                    PeerConnection.IceServer.builder("stun:stun.cloudflare.com:3478").createIceServer());
                 CountDownLatch gathered=new CountDownLatch(1);
                 pc=factory.createPeerConnection(new PeerConnection.RTCConfiguration(ice),new PeerConnection.Observer(){
                     public void onSignalingChange(PeerConnection.SignalingState s){}
@@ -115,7 +115,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     public void onAddTrack(RtpReceiver r,MediaStream[] s){}
                 });
                 say("3 pc واجد");RtpSender sender=pc.addTrack(vt,Arrays.asList("s"));
-                pc.addTrack(at,Arrays.asList("s"));
+                //pc.addTrack(at,Arrays.asList("s"));
                 RtpParameters p=sender.getParameters();
                 if(!p.encodings.isEmpty()){p.encodings.get(0).maxBitrateBps=6000000; sender.setParameters(p);}
                 CountDownLatch offered=new CountDownLatch(1);
