@@ -27,22 +27,22 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         name=getIntent().getStringExtra("name"); if(name==null)name="";
         FrameLayout f=new FrameLayout(this); f.setBackgroundColor(Color.BLACK);
         view=new AspectRatioTextureView(this);
-        f.addView(view,new FrameLayout.LayoutParams(-1,-1));
+        view.setAspectRatio(16,9); FrameLayout.LayoutParams vl=new FrameLayout.LayoutParams(-1,-2); vl.gravity=Gravity.CENTER; f.addView(view,vl);
         status=new TextView(this); status.setTextColor(Color.YELLOW); status.setTextSize(20); status.setBackgroundColor(Color.argb(180,0,0,0)); status.setPadding(30,15,30,15);
         status.setText("كنتسنى الـ capture... وصلو بـ USB");
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2);
-        lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL; lp.topMargin=40;
+        lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL; lp.topMargin=60;
         f.addView(status,lp);
         liveBtn=new Button(this); liveBtn.setText("🔴 بدء البث");
         liveBtn.setTextSize(22); liveBtn.setMinWidth(700); liveBtn.setPadding(40,35,40,35); liveBtn.setBackgroundColor(Color.parseColor("#e50914")); liveBtn.setTextColor(Color.WHITE);
         liveBtn.setOnClickListener(v->{ if(live) stopLive(); else startLive(); });
         FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-2,-2);
-        bp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL; bp.bottomMargin=80;
+        bp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL; bp.bottomMargin=160;
         f.addView(liveBtn,bp);
         Button back=new Button(this); back.setText("⬅ رجوع");
         back.setOnClickListener(v->{stopLive();finish();});
         FrameLayout.LayoutParams kp=new FrameLayout.LayoutParams(-2,-2);
-        kp.gravity=Gravity.BOTTOM|Gravity.START; kp.bottomMargin=80; kp.leftMargin=30;
+        kp.gravity=Gravity.BOTTOM|Gravity.START; kp.bottomMargin=160; kp.leftMargin=30;
         f.addView(back,kp);
         return f;
     }
@@ -86,10 +86,10 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         live=true; liveBtn.setText("⏹ حبس البث"); say("كنتصل بالسيرفر...");
         new Thread(()->{
             try{
-                say("1 كنبدا WebRTC");PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(this).createInitializationOptions());
+                say("1 كنبدا WebRTC");PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(getApplicationContext()).createInitializationOptions());
                 
                 factory=PeerConnectionFactory.builder()
-                    .setAudioDeviceModule(JavaAudioDeviceModule.builder(this).createAudioDeviceModule())
+                    .setAudioDeviceModule(JavaAudioDeviceModule.builder(getApplicationContext()).createAudioDeviceModule())
                     .setVideoEncoderFactory(new SoftwareVideoEncoderFactory())
                     .setVideoDecoderFactory(new SoftwareVideoDecoderFactory())
                     .createPeerConnectionFactory();
