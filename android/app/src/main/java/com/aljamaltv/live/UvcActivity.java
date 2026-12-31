@@ -19,7 +19,7 @@ import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
-    AspectRatioTextureView view; TextView status,stats; long lastBytes,lastT; Button liveBtn;
+    AspectRatioTextureView view; TextView status,stats; ProgressBar meterL,meterR; long lastBytes,lastT; Button liveBtn;
     String name=""; boolean live,feed=false, camOpen=false; int fc=0; java.util.concurrent.atomic.AtomicBoolean convBusy=new java.util.concurrent.atomic.AtomicBoolean(); java.util.concurrent.ExecutorService convEx=java.util.concurrent.Executors.newSingleThreadExecutor();
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl; MultiCameraClient.ICamera cam; SurfaceTextureHelper helper;
@@ -49,6 +49,13 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
             long now=System.currentTimeMillis(); double mbps=lastT>0?(bytes-lastBytes)*8.0/(now-lastT)/1000:0; lastBytes=bytes; lastT=now;
             final String t=String.format("⬆ %.2f Mbps  %s fps  %s  %s\n%s",mbps,fps,dim,name,codec);
             runOnUiThread(()->stats.setText(t));});}}).start();
+        LinearLayout meters=new LinearLayout(this); meters.setOrientation(LinearLayout.VERTICAL); meters.setBackgroundColor(Color.argb(180,0,0,0)); meters.setPadding(20,12,20,12);
+        for(String lab:new String[]{"L","R"}){ LinearLayout row=new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);
+          TextView tv=new TextView(this); tv.setText(lab); tv.setTextColor(Color.WHITE); tv.setTextSize(16); tv.setPadding(0,0,14,0); row.addView(tv);
+          ProgressBar pb=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); pb.setMax(100); pb.setProgress(0);
+          pb.setLayoutParams(new LinearLayout.LayoutParams(520,26)); row.addView(pb); meters.addView(row);
+          if(lab.equals("L"))meterL=pb; else meterR=pb; }
+        FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-2,-2); mp.gravity=Gravity.BOTTOM|Gravity.START; mp.bottomMargin=40; mp.leftMargin=30; f.addView(meters,mp);
         Button back=new Button(this); back.setText("⬅ رجوع");
         back.setOnClickListener(v->{stopLive();finish();});
         FrameLayout.LayoutParams kp=new FrameLayout.LayoutParams(-2,-2);
@@ -106,7 +113,16 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 say("1 كنبدا WebRTC");PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(getApplicationContext()).createInitializationOptions());
                 
                 factory=PeerConnectionFactory.builder()
-                    .setAudioDeviceModule(JavaAudioDeviceModule.builder(getApplicationContext()).createAudioDeviceModule())
+                    .setAudioDeviceModule(JavaAudioDeviceModule.builder(getApplicationContext())
+                    .setUseStereoInput(true).setUseStereoOutput(true)
+                    .setUseHardwareAcousticEchoCanceler(false).setUseHardwareNoiseSuppressor(false)
+                    .setSamplesReadyCallback(samples->{
+                        byte[] d=samples.getData(); int ch=Math.max(1,samples.getChannelCount()); int peakL=0,peakR=0;
+                        for(int i=0;i+1<d.length;i+=2*ch){ int v=(short)((d[i]&0xff)|(d[i+1]<<8)); peakL=Math.max(peakL,Math.abs(v));
+                          if(ch>1&&i+3<d.length){ int v2=(short)((d[i+2]&0xff)|(d[i+3]<<8)); peakR=Math.max(peakR,Math.abs(v2)); } else peakR=peakL; }
+                        final int pl=(int)(Math.min(1,peakL/32768.0)*100), pr=(int)(Math.min(1,peakR/32768.0)*100);
+                        if(meterL!=null)meterL.post(()->{meterL.setProgress(pl); meterR.setProgress(pr);});
+                    }).createAudioDeviceModule())
                     .setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(),true,true))
                     .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext()))
                     .createPeerConnectionFactory();
@@ -177,7 +193,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         for(String l:sdp.split("\r\n")){ java.util.regex.Matcher m=java.util.regex.Pattern.compile("a=rtpmap:(\\d+) H264/").matcher(l); if(m.find())h264.put(m.group(1),0); }
         for(String l:sdp.split("\r\n")){ java.util.regex.Matcher m=java.util.regex.Pattern.compile("a=fmtp:(\\d+).*profile-level-id=([0-9a-fA-F]{6})").matcher(l); if(m.find()&&h264.containsKey(m.group(1)))h264.put(m.group(1),Integer.parseInt(m.group(2).substring(4),16)); }
         StringBuilder out=new StringBuilder();
-        for(String l:sdp.split("\r\n")){ if(l.startsWith("m=video ")){ String[] t=l.split(" "); java.util.List<String> pts=new java.util.ArrayList<>(); for(int i=3;i<t.length;i++)pts.add(t[i]); pts.sort((a,b)->h264.getOrDefault(b,-1)-h264.getOrDefault(a,-1)); l=t[0]+" "+t[1]+" "+t[2]+" "+String.join(" ",pts); } out.append(l).append("\r\n"); }
+        for(String l:sdp.split("\r\n")){ if(l.startsWith("a=fmtp:")&&l.contains("minptime")&&!l.contains("stereo=1"))l=l+";stereo=1;sprop-stereo=1"; if(l.startsWith("m=video ")){ String[] t=l.split(" "); java.util.List<String> pts=new java.util.ArrayList<>(); for(int i=3;i<t.length;i++)pts.add(t[i]); pts.sort((a,b)->h264.getOrDefault(b,-1)-h264.getOrDefault(a,-1)); l=t[0]+" "+t[1]+" "+t[2]+" "+String.join(" ",pts); } out.append(l).append("\r\n"); }
         return out.toString();
     }
     void stopLive(){
