@@ -102,10 +102,10 @@ video{object-fit:contain;background:#000}
 
 @media(orientation:portrait){
 .app{grid-template-rows:auto 1fr}
-.stage{height:55dvh;aspect-ratio:auto}
-video{object-fit:cover;object-position:center 25%}
+.stage{height:50dvh;aspect-ratio:auto}
+video{object-fit:contain;background:#000}
 .panel{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow:auto}
-.panel h1,#btn{grid-column:1/-1}.bottom{display:none}.panel h1{font-size:16px}
+.panel h1,#btn{grid-column:1/-1}.bottom{display:none}.panel h1{display:none}
 .row{margin:0;padding:6px 10px;font-size:13px}
 .row select{padding:6px;font-size:13px}
 #btn{padding:13px}
