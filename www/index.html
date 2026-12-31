@@ -156,6 +156,13 @@ body.live #setBtn.on{background:#f59e0b!important;color:#fff!important}
 /*livemode7*/
 body.live .audiometer{left:calc(50% - 228px)!important;bottom:30px!important}
 body.live #stopBtn svg{transform:rotate(135deg)}
+
+/*livemode8*/
+body:not(.live) .tools{position:fixed!important;left:50%!important;right:auto!important;transform:translateX(-128px)!important;top:auto!important;bottom:18px!important;display:flex!important;flex-direction:row!important;gap:6px!important;background:rgba(25,25,25,.75)!important;padding:6px!important;border-radius:14px!important;z-index:50}
+body:not(.live) .tools button{width:44px!important;height:40px!important;border-radius:9px!important;background:#2b2f36!important;color:#fff!important;display:flex!important;align-items:center;justify-content:center}
+body:not(.live) .tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body:not(.live) #mute{color:#4ade80!important}
+body:not(.live) #chatBtn,body:not(.live) #spkBtn,body:not(.live) #pip{display:none!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
