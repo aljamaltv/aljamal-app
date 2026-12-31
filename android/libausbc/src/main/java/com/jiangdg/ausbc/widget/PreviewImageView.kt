@@ -135,7 +135,7 @@ class PreviewImageView: AppCompatImageView {
     }
 
     @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
-    override fun onDraw(canvas: Canvas?) {
+    override fun onDraw(canvas: Canvas) {
         try {
             canvas?.saveLayer(mSrcRectF, null)
             // 缩小画布
@@ -175,7 +175,7 @@ class PreviewImageView: AppCompatImageView {
         }
     }
 
-    private fun drawBorders(canvas: Canvas?) {
+    private fun drawBorders(canvas: Canvas) {
         if (mTheme == Theme.LIGHT || !canShowImageBorder) return
         mClipPath.reset()
         mPaint.isAntiAlias = true
@@ -186,7 +186,7 @@ class PreviewImageView: AppCompatImageView {
         canvas?.drawPath(mClipPath, mPaint)
     }
 
-    private fun drawBorderProgress(canvas: Canvas?) {
+    private fun drawBorderProgress(canvas: Canvas) {
         mPaint.reset()
         mPaint.isAntiAlias = true
         mPaint.strokeWidth = borderWidth
@@ -272,7 +272,7 @@ class PreviewImageView: AppCompatImageView {
         val progress = PropertyValuesHolder.ofFloat("progress", getProgress(), 1.0f)
         mBreathAnimation = ObjectAnimator.ofPropertyValuesHolder(this,  scaleX,  scaleY, progress).apply {
             addListener(object :AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator?) {
+                override fun onAnimationEnd(animation: Animator) {
                     super.onAnimationEnd(animation)
                     isNewImageLoading = false
                     setProgress(0.0f)

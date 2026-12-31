@@ -355,7 +355,7 @@ class RenderManager(
         mRenderHandler?.obtainMessage(MSG_GL_SAVE_IMAGE, path)?.sendToTarget()
     }
 
-    override fun onFrameAvailable(surfaceTexture: SurfaceTexture?) {
+    override fun onFrameAvailable(surfaceTexture: SurfaceTexture) {
         emitFrameRate()
         mRenderHandler?.obtainMessage(MSG_GL_DRAW)?.sendToTarget()
     }
@@ -506,7 +506,7 @@ class RenderManager(
          *
          * @param surfaceTexture camera render surface texture
          */
-        fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture?)
+        fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture)
     }
 
     companion object {

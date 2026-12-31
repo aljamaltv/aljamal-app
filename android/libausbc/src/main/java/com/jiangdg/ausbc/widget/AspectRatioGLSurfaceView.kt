@@ -167,7 +167,7 @@ class AspectRatioGLSurfaceView : GLSurfaceView, GLSurfaceView.Renderer,
         return mMVPMatrix
     }
 
-    override fun onFrameAvailable(surfaceTexture: SurfaceTexture?) {
+    override fun onFrameAvailable(surfaceTexture: SurfaceTexture) {
         // 新的一帧到来
         // 会触发GLSurfaceView.Renderer#onDraw()绘制
         requestRender()
@@ -256,7 +256,7 @@ class AspectRatioGLSurfaceView : GLSurfaceView, GLSurfaceView.Renderer,
     }
 
     interface OnSurfaceLifecycleListener {
-        fun onSurfaceCreated(surface: SurfaceTexture?)
+        fun onSurfaceCreated(surface: SurfaceTexture)
         fun onSurfaceDestroyed()
     }
 
