@@ -22,3 +22,18 @@
 - ملي يحبس بث USB يرجع للصفحة الأولى نيشان.
 - رابط APK: github.com/aljamaltv/aljamal-app/releases/download/android-latest/AlJamalLive.apk
 - البيلد كيبدا بوحدو مع كل push لـ main.
+
+## الحالة - آخر تحديث
+- التطبيق: AlJamal Live، صفحة البداية في www/index.html، قناة ahmed، السيرفر tv.aljamaltv.com
+- البث كيتصيفط بـ WHIP (WebRTC) لـ https://tv.aljamaltv.com/<name>/whip، ماشي RTMP
+- USB capture في UvcActivity.java، زر التسجيل مربع حدا زر البث، ملي كيسجل كيولي مدور أحمر كيشعل ويطفى، وكاين ● REC بالوقت الفوق على اليمين
+- تزاد زر أخضر "طلع في يوتيوب / فيسبوك / سيرفر آخر" تحت صفحة المشاهدة، فيه خانة رابط السيرفر + الكود (stream key)، واختيار كاميرا ولا USB، وكيتحفظو في localStorage
+- باقي خاص: محرك RTMP في التطبيق باش الخانة تخدم بالصح مع يوتيوب وفيسبوك (AndroidUSB.openRtmp و openRtmpCam ما زال ما كاينينش)
+- باقي خاص: البث كيهبط لـ 1280x720 و 1.3 Mbps عوض 1920 و 6 Mbps
+- رابط التثبيت: https://github.com/aljamaltv/aljamal-app/releases/download/android-latest/AlJamalLive.apk
+
+## كيفاش نخدمو
+- مول المشروع كيهضر بالدارجة، جاوبو بالدارجة وباختصار
+- تحقق من الحساب والكود قبل ما تصيفط، ما تجربش فيه، الوقت مهم
+- صيفط كود واحد في كل مرة، وتسنى نتيجة البناء completed success
+- إلا بغا يشوف شي حاجة قبل التثبيت، صاوب ليه تصويرة تقريبية
