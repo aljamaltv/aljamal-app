@@ -16,9 +16,11 @@ public class RtmpActivity extends Activity implements ConnectChecker{
   status.setBackgroundColor(0x88000000);status.setPadding(24,16,24,16);
   status.setText("واجد: "+url);
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,-2,Gravity.TOP);root.addView(status,lp);
-  btn=new Button(this);btn.setText("🔴 بدا البث");btn.setTextSize(20);
-  FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
-  bp.setMargins(40,0,40,60);root.addView(btn,bp);
+  btn=new Button(this);btn.setText("🔴 بدا البث");btn.setTextSize(22);btn.setMinWidth(700);
+  btn.setPadding(40,35,40,35);btn.setBackgroundColor(Color.parseColor("#e50914"));btn.setTextColor(Color.WHITE);
+  FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-2,-2);
+  bp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;bp.bottomMargin=160;root.addView(btn,bp);
+  setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
   setContentView(root);
   stream=new GenericStream(this,this,new Camera2Source(this),new MicrophoneSource());
   sv.getHolder().addCallback(new SurfaceHolder.Callback(){

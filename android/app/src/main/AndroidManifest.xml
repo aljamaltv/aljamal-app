@@ -28,6 +28,7 @@
                 android:resource="@xml/device_filter" />
         </activity>
 
+        <activity android:name=".UvcRtmpActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
         <activity android:name=".RtmpActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
         <activity android:name=".UvcActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar" />
         <provider

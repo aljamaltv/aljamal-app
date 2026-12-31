@@ -33,7 +33,7 @@ public class MainActivity extends BridgeActivity {
         this.bridge.getWebView().addJavascriptInterface(new Object(){
             @JavascriptInterface public void openUvc(String n){Intent i=new Intent(MainActivity.this,UvcActivity.class);i.putExtra("name",n);startActivity(i);}
             @JavascriptInterface public void openRtmpCam(String u){Intent i=new Intent(MainActivity.this,RtmpActivity.class);i.putExtra("url",u);startActivity(i);}
-            @JavascriptInterface public void openRtmp(String u){Intent i=new Intent(MainActivity.this,RtmpActivity.class);i.putExtra("url",u);i.putExtra("usb",true);startActivity(i);}
+            @JavascriptInterface public void openRtmp(String u){Intent i=new Intent(MainActivity.this,UvcRtmpActivity.class);i.putExtra("url",u);startActivity(i);}
             @JavascriptInterface public String list(){
                 UsbManager m=(UsbManager)getSystemService(USB_SERVICE);
                 StringBuilder b=new StringBuilder();
