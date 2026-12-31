@@ -555,4 +555,22 @@ setInterval(()=>{
  if(c)b[1].classList.toggle('off',!c.enabled);
 },300);
 </script>
+
+<script>
+/*offstate2*/
+let micOff=false;
+setInterval(()=>{
+ const t=document.querySelector('.tools');if(!t)return;
+ const b=[...t.querySelectorAll('button')].filter(x=>x.id!=='pip'&&x.id!=='stopBtn'&&x.offsetParent!==null);
+ if(b.length<2)return;
+ if(!b[0].dataset.micWatch){b[0].dataset.micWatch=1;
+  b[0].addEventListener('click',()=>{micOff=!micOff;});}
+ const v=document.querySelector('.stage video')||document.querySelector('video');
+ const a=v&&v.srcObject?v.srcObject.getAudioTracks()[0]:null;
+ const c=v&&v.srcObject?v.srcObject.getVideoTracks()[0]:null;
+ b[0].classList.toggle('off',micOff||(a&&!a.enabled));
+ if(c)b[1].classList.toggle('off',!c.enabled);
+ b[2]&&b[2].classList.remove('off');
+},300);
+</script>
 </body></html>
