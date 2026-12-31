@@ -20,11 +20,11 @@ import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
     AspectRatioTextureView view; TextView status; Button liveBtn;
-    String name=""; boolean live,feed=false, camOpen=false;
+    String name=""; boolean live,feed=false, camOpen=false; int fc=0;
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl;
     protected View getRootView(LayoutInflater i){
-        name=getIntent().getStringExtra("name"); if(name==null)name="";
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); egl=EglBase.create(); name=getIntent().getStringExtra("name"); if(name==null)name="";
         FrameLayout f=new FrameLayout(this); f.setBackgroundColor(Color.BLACK);
         view=new AspectRatioTextureView(this);
         view.setAspectRatio(16,9); FrameLayout.LayoutParams vl=new FrameLayout.LayoutParams(-1,-2); vl.gravity=Gravity.CENTER; f.addView(view,vl);
@@ -62,7 +62,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         camOpen=(s==State.OPENED);
         say(camOpen?"✅ الكاميرا خدامة - "+name:s+" "+(m==null?"":m));}
     public void onPreviewData(byte[] data,int w,int h,DataFormat fmt){
-        if(!feed||obs==null||data==null||fmt!=DataFormat.NV21||data.length<w*h*3/2)return;
+        if(++fc%90==0)say("frame "+fc+" "+fmt+" "+w+"x"+h+" feed="+feed); if(!feed||obs==null||data==null||fmt!=DataFormat.NV21||data.length<w*h*3/2)return;
         try{
             JavaI420Buffer buf=JavaI420Buffer.allocate(w,h);
             ByteBuffer y=buf.getDataY(),u=buf.getDataU(),v=buf.getDataV();
@@ -90,8 +90,8 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 
                 factory=PeerConnectionFactory.builder()
                     .setAudioDeviceModule(JavaAudioDeviceModule.builder(getApplicationContext()).createAudioDeviceModule())
-                    .setVideoEncoderFactory(new SoftwareVideoEncoderFactory())
-                    .setVideoDecoderFactory(new SoftwareVideoDecoderFactory())
+                    .setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(),true,true))
+                    .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext()))
                     .createPeerConnectionFactory();
                 say("2 factory واجد");vsrc=factory.createVideoSource(false);
                 obs=vsrc.getCapturerObserver(); obs.onCapturerStarted(true); vsrc.adaptOutputFormat(1280,720,30);
