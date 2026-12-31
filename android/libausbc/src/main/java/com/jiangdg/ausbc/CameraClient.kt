@@ -172,7 +172,7 @@ class CameraClient internal constructor(builder: Builder) : IPreviewDataCallBack
             if (! isEnableGLEs) return
             view.apply {
                 val listener = object : RenderManager.CameraSurfaceTextureListener {
-                    override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture) {
+                    override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture?) {
                         surfaceTexture?.let {
                             mCamera?.startPreview(mRequest!!, it)
                             mCamera?.addPreviewDataCallBack(this@CameraClient)

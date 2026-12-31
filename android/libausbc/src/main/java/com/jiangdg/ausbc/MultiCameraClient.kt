@@ -336,7 +336,7 @@ class MultiCameraClient(ctx: Context, callback: IDeviceConnectCallBack?) {
                         }
                         mRenderManager = RenderManager(ctx, previewWidth, previewHeight, previewCb)
                         mRenderManager?.startRenderScreen(screenWidth, screenHeight, surface, object : RenderManager.CameraSurfaceTextureListener {
-                            override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture) {
+                            override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture?) {
                                 if (surfaceTexture == null) {
                                     closeCamera()
                                     postStateEvent(ICameraStateCallBack.State.ERROR, "create camera surface failed")
