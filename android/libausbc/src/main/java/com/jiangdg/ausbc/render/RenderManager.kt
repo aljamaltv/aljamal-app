@@ -68,7 +68,7 @@ class RenderManager(
     private var mScreenRender: ScreenRender? = null
     private var mEncodeRender: EncodeRender? = null
     private var mCaptureRender: CaptureRender? = null
-    private var mCameraSurfaceTexture: SurfaceTexture? = null
+    private var mCameraSurfaceTexture: SurfaceTexture = null
     private var mTransformMatrix: FloatArray = FloatArray(16)
     private var mWidth: Int = 0
     private var mHeight: Int = 0
@@ -133,7 +133,7 @@ class RenderManager(
                     mCameraRender?.setSize(mWidth, mHeight)
                     mScreenRender?.setSize(mWidth, mHeight)
                     mCaptureRender?.setSize(mWidth, mHeight)
-                    mCameraSurfaceTexture?.setDefaultBufferSize(mWidth, mHeight)
+                    mCameraSurfaceTexture.setDefaultBufferSize(mWidth, mHeight)
                 }
             }
             MSG_GL_SAVE_IMAGE -> {
@@ -158,8 +158,8 @@ class RenderManager(
             MSG_GL_DRAW -> {
                 //Render camera data to SurfaceTexture
                 //Set the correction matrix of the image at the same time
-                mCameraSurfaceTexture?.updateTexImage()
-                mCameraSurfaceTexture?.getTransformMatrix(mTransformMatrix)
+                mCameraSurfaceTexture.updateTexImage()
+                mCameraSurfaceTexture.getTransformMatrix(mTransformMatrix)
                 mCameraRender?.setTransformMatrix(mTransformMatrix)
                 val textureId = mEOSTextureId?.let { mCameraRender?.drawFrame(it) }
                 //Filter FBO and rendering
@@ -172,9 +172,9 @@ class RenderManager(
                 }?.also { id ->
                     mScreenRender?.drawFrame(id)
                     drawFrame2Capture(id)
-                    drawFrame2Codec(id, mCameraSurfaceTexture?.timestamp ?: 0)
+                    drawFrame2Codec(id, mCameraSurfaceTexture.timestamp ?: 0)
                 }
-                mScreenRender?.swapBuffers(mCameraSurfaceTexture?.timestamp ?: 0)
+                mScreenRender?.swapBuffers(mCameraSurfaceTexture.timestamp ?: 0)
             }
             MSG_GL_ADD_EFFECT -> {
                 (msg.obj as? AbstractEffect)?.let { effect->
@@ -208,7 +208,7 @@ class RenderManager(
                 mCameraRender?.releaseGLES()
                 mScreenRender?.releaseGLES()
                 mCaptureRender?.releaseGLES()
-                mCameraSurfaceTexture?.setOnFrameAvailableListener(null)
+                mCameraSurfaceTexture.setOnFrameAvailableListener(null)
                 mCameraSurfaceTexture = null
             }
         }
@@ -355,7 +355,7 @@ class RenderManager(
         mRenderHandler?.obtainMessage(MSG_GL_SAVE_IMAGE, path)?.sendToTarget()
     }
 
-    override fun onFrameAvailable(surfaceTexture: SurfaceTexture?) {
+    override fun onFrameAvailable(surfaceTexture: SurfaceTexture) {
         emitFrameRate()
         mRenderHandler?.obtainMessage(MSG_GL_DRAW)?.sendToTarget()
     }
@@ -506,7 +506,7 @@ class RenderManager(
          *
          * @param surfaceTexture camera render surface texture
          */
-        fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture?)
+        fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture)
     }
 
     companion object {

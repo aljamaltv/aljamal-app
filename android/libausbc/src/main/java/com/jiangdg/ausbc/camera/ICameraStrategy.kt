@@ -54,8 +54,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 abstract class ICameraStrategy(context: Context) : Handler.Callback {
     private var mThread: HandlerThread? = null
     private var mCameraHandler: Handler? = null
-    private var mSurfaceTexture: SurfaceTexture? = null
-    private var mSurfaceHolder: SurfaceHolder? = null
+    private var mSurfaceTexture: SurfaceTexture = null
+    private var mSurfaceHolder: SurfaceHolder = null
     private var mCameraRequest: CameraRequest? = null
     private var mContext: Context? = null
     protected var mPreviewDataCbList = CopyOnWriteArrayList<IPreviewDataCallBack>()
@@ -212,14 +212,14 @@ abstract class ICameraStrategy(context: Context) : Handler.Callback {
      *
      * @return camera render [SurfaceTexture]
      */
-    fun getSurfaceTexture(): SurfaceTexture? = mSurfaceTexture
+    fun getSurfaceTexture(): SurfaceTexture = mSurfaceTexture
 
     /**
      * Get surface holder
      *
      * @return camera render [SurfaceHolder]
      */
-    fun getSurfaceHolder(): SurfaceHolder? = mSurfaceHolder
+    fun getSurfaceHolder(): SurfaceHolder = mSurfaceHolder
 
     /**
      * Get context
