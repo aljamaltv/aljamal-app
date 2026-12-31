@@ -1,26 +1,24 @@
 package com.aljamaltv.live;
 import android.content.Context;import android.graphics.*;import android.hardware.usb.UsbDevice;
 import android.view.*;import android.widget.*;
-import com.jiangdg.ausbc.MultiCameraClient;
-import com.jiangdg.ausbc.base.MultiCameraActivity;
-import com.jiangdg.ausbc.callback.ICameraStateCallBack;
-import com.jiangdg.ausbc.camera.CameraUVC;
-import com.jiangdg.ausbc.camera.bean.CameraRequest;
-import com.jiangdg.ausbc.widget.AspectRatioTextureView;
+import android.app.Activity;import android.util.Size;
+import com.herohan.uvcapp.CameraHelper;import com.herohan.uvcapp.ICameraHelper;
+import com.serenegiant.usb.USBMonitor;
 import com.pedro.common.ConnectChecker;
 import com.pedro.encoder.input.sources.audio.MicrophoneSource;
 import com.pedro.encoder.input.sources.video.VideoSource;
 import com.pedro.library.generic.GenericStream;
-public class UvcRtmpActivity extends MultiCameraActivity implements ICameraStateCallBack,ConnectChecker{
- AspectRatioTextureView view;TextureView enc;MicrophoneSource mic;TextView status;Button btn;String url;
- MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;volatile long frames;
+public class UvcRtmpActivity extends Activity implements ConnectChecker{
+ TextureView view;TextureView enc;MicrophoneSource mic;TextView status;Button btn;String url;
+ CameraHelper helper;Surface encSurf;volatile long frames;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;volatile long frames;
  VideoSource src=new VideoSource(){
   boolean run;
   protected boolean create(int w,int h,int f,int r){return true;}
   public void start(SurfaceTexture st){run=true;st.setDefaultBufferSize(qw,qh);
    st.setOnFrameAvailableListener(t->frames++);
-     if(cam!=null)cam.startRenderCodec(new Surface(st),qw,qh);}
-  public void stop(){run=false;if(cam!=null)cam.stopRenderCodec();}
+ st.setOnFrameAvailableListener(t->frames++);
+     encSurf=new Surface(st);if(helper!=null)helper.addSurface(encSurf,true);}
+  public void stop(){run=false;if(helper!=null&&encSurf!=null)helper.removeSurface(encSurf);}
   public void release(){stop();}
   public boolean isRunning(){return run;}
  };
@@ -35,7 +33,7 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   FrameLayout f=new FrameLayout(this);
   root.addView(f,new LinearLayout.LayoutParams(0,-1,65));
   enc=new TextureView(this);f.addView(enc,new FrameLayout.LayoutParams(-1,-1));
-  view=new AspectRatioTextureView(this);view.setAspectRatio(16,9);
+  view=new TextureView(this);
   FrameLayout.LayoutParams vl=new FrameLayout.LayoutParams(-1,-1);vl.gravity=Gravity.CENTER;f.addView(view,vl);
   status=new TextView(this);status.setTextColor(Color.YELLOW);status.setTextSize(16);
   {android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
@@ -92,6 +90,19 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
    g.setColor(Color.parseColor("#e50914"));g.setCornerRadius(24);btn.setBackground(g);}btn.setTextColor(Color.WHITE);
   panel.addView(btn,new LinearLayout.LayoutParams(-1,-2));
   mic=new MicrophoneSource();stream=new GenericStream(this,this,src,mic);
+  helper=new CameraHelper();
+  helper.setStateCallback(new ICameraHelper.StateCallback(){
+   public void onAttach(UsbDevice d){say("تلقى: "+d.getProductName());helper.selectDevice(d);}
+   public void onDeviceOpen(UsbDevice d,boolean f){helper.openCamera(new Size(1920,1080));}
+   public void onCameraOpen(UsbDevice d){camOpen=true;helper.startPreview();
+    if(view.getSurfaceTexture()!=null)helper.addSurface(view.getSurfaceTexture(),false);
+    say("✅ الـ capture خدام، ضغط START STREAM");}
+   public void onCameraClose(UsbDevice d){camOpen=false;}
+   public void onDeviceClose(UsbDevice d){camOpen=false;}
+   public void onDetach(UsbDevice d){camOpen=false;say("تفصل الـ capture");}
+   public void onCancel(UsbDevice d){say("تلغى الإذن");}
+   public void onError(UsbDevice d,com.serenegiant.usb.CameraException e){say("غلط USB: "+e);}
+  });
   btn.setOnClickListener(v->{
    if(stream.isStreaming()){stream.stopStream();btn.setText("🔴 START STREAM");say("STOP STREAM");}
    else if(!camOpen)say("الـ capture باقي ما تفتحش");
@@ -106,14 +117,7 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   });
   return root;
  }
- public MultiCameraClient.ICamera generateCamera(Context c,UsbDevice d){return new CameraUVC(c,d);}
- protected void onCameraAttached(MultiCameraClient.ICamera c){say("تلقى: "+c.getUsbDevice().getProductName());}
- protected void onCameraDetached(MultiCameraClient.ICamera c){say("تفصل الـ capture");camOpen=false;}
- protected void onCameraConnected(MultiCameraClient.ICamera c){cam=c;c.setCameraStateCallBack(this);
-  c.openCamera(view,new CameraRequest.Builder().setPreviewWidth(1920).setPreviewHeight(1080).setRenderMode(CameraRequest.RenderMode.OPENGL).create());}
- protected void onCameraDisConnected(MultiCameraClient.ICamera c){c.closeCamera();}
- public void onCameraState(MultiCameraClient.ICamera c,State s,String m){
-  camOpen=(s==State.OPENED);say(camOpen?"✅ الـ capture خدام، ضغط START STREAM":s+" "+(m==null?"":m));}
+ protected void onCreate(android.os.Bundle b){super.onCreate(b);setContentView(getRootView(getLayoutInflater()));}
  public void onConnectionStarted(String u){say("كنتصل...");}
  public void onConnectionSuccess(){startT=System.currentTimeMillis();say("🔴 في المباشر");}
  public void onConnectionFailed(String r){say("فشل الاتصال: "+r);runOnUiThread(()->btn.setText("🔴 START STREAM"));}
