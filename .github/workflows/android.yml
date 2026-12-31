@@ -32,7 +32,7 @@ jobs:
           set +e
           ./gradlew assembleDebug > /tmp/build.log 2>&1; EC=$?
           tail -60 /tmp/build.log
-          grep -E "error:|FAILED|What went wrong|Caused by|Execution failed|A failure occurred|More than one|duplicate" /tmp/build.log | grep -v "Unable to strip" | head -20 | while read -r l; do echo "::error::$l"; done
+          tail -25 /tmp/build.log | while read -r l; do echo "::error::$l"; done
           exit $EC
           cp app/build/outputs/apk/debug/app-debug.apk ../AlJamalLive.apk
       - name: Publish download link
