@@ -393,7 +393,7 @@ setInterval(async()=>{if(!pc||!live)return;const stats=await pc.getStats();let b
 <button id="chWatch" style="width:100%;border:1px solid #2b3648;border-radius:12px;padding:16px;font-size:18px;font-weight:900;margin-top:10px;background:#171e2a;color:#fff">👁 صفحة المشاهدة</button>
 <button id="chRtmp" style="width:100%;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:900;margin-top:10px;background:#16a34a;color:#fff">🟢 طلع في يوتيوب / فيسبوك / سيرفر آخر</button>
 <div id="rtmpBox" style="display:none;margin-top:10px">
-<input id="rtmpUrl" placeholder="رابط السيرفر مثلا rtmp://a.rtmp.youtube.com/live2" autocomplete="off" autocapitalize="none" style="width:100%;padding:14px;border-radius:12px;border:1px solid #2b3648;background:#171e2a;color:#fff;font-size:15px;text-align:center;box-sizing:border-box;direction:ltr">
+<input id="rtmpUrl" placeholder="rtmp:// srt:// srtla:// https://.../whip" autocomplete="off" autocapitalize="none" style="width:100%;padding:14px;border-radius:12px;border:1px solid #2b3648;background:#171e2a;color:#fff;font-size:15px;text-align:center;box-sizing:border-box;direction:ltr">
 <input id="rtmpKey" placeholder="الكود / Stream key" autocomplete="off" autocapitalize="none" style="width:100%;padding:14px;border-radius:12px;border:1px solid #2b3648;background:#171e2a;color:#fff;font-size:15px;text-align:center;box-sizing:border-box;direction:ltr;margin-top:8px">
 <button id="rtmpCam" style="width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:900;margin-top:8px;background:#e50914;color:#fff">📷 طلع بالكاميرا</button>
 <button id="rtmpUsb" style="width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:900;margin-top:8px;background:#2563eb;color:#fff">🔌 طلع بـ USB capture</button>
@@ -416,7 +416,7 @@ document.getElementById('chCopy').onclick=async()=>{const n=updCh();if(n){await 
 el.addEventListener('focus',()=>setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),300));});
 document.getElementById('chRtmp').onclick=()=>{const b=document.getElementById('rtmpBox');b.style.display=b.style.display=='none'?'block':'none';};
 function rtmpFull(){const u=document.getElementById('rtmpUrl').value.trim().replace(/\/$/,''),k=document.getElementById('rtmpKey').value.trim();
-if(!/^rtmps?:\/\//.test(u))return alert('لصق رابط السيرفر، خاصو يبدا بـ rtmp://'),null;
+if(!/^(rtmps?|srt|srtla|https?):\/\//.test(u))return alert('لصق رابط السيرفر: rtmp:// ولا srt:// ولا srtla:// ولا https://.../whip'),null;
 localStorage.rtmpUrl=u;localStorage.rtmpKey=k;return k?u+'/'+k:u;}
 document.getElementById('rtmpUrl').value=localStorage.rtmpUrl||'';
 document.getElementById('rtmpKey').value=localStorage.rtmpKey||'';
