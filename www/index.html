@@ -230,6 +230,10 @@ body.live #stopBtn{left:calc(50% + 53px)!important}
 .app{display:flex!important;align-items:center!important;justify-content:center!important}
 body.live #stopBtn{display:flex!important;position:fixed!important;left:auto!important;right:18px!important;bottom:16px!important;z-index:9999!important;transform:none!important}
 body.live .tools{transform:translateX(-50%)!important;left:50%!important}
+
+/*livemode23*/
+body.live .tools{transform:translateX(-50%)!important;left:50%!important}
+body.live #stopBtn{position:static!important;transform:none!important;margin:0!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -501,5 +505,11 @@ document.getElementById('pip').onclick=async()=>{
   else await pv.requestPictureInPicture();
  }catch(e){}
 };
+</script>
+
+<script>
+/*stopingroup*/
+const t=document.querySelector('.tools'),sb=document.getElementById('stopBtn');
+if(t&&sb)t.appendChild(sb);
 </script>
 </body></html>
