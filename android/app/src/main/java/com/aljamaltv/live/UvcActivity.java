@@ -57,9 +57,9 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
           if(lab.equals("L"))meterL=pb; else meterR=pb; }
         FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-2,-2); mp.gravity=Gravity.BOTTOM|Gravity.START; mp.bottomMargin=40; mp.leftMargin=30; f.addView(meters,mp); meters.post(()->startMonitor());
         recBtn=new Button(this); recBtn.setText("⏺ تسجيل"); recBtn.setTextSize(20); recBtn.setPadding(35,30,35,30);
-        recBtn.setBackgroundColor(Color.argb(200,40,40,40)); recBtn.setTextColor(Color.WHITE);
+        recBtn.setBackground(recStyle(false)); recBtn.setTextColor(Color.WHITE);
         recBtn.setOnClickListener(v->{ if(recording)stopRecord(); else startRecord(); });
-        FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,-2); rp.gravity=Gravity.BOTTOM|Gravity.RIGHT; rp.bottomMargin=240; rp.rightMargin=50; f.addView(recBtn,rp);
+        FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,-2); rp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL; rp.bottomMargin=160; rp.width=300; rp.height=150; rp.leftMargin=1030; f.addView(recBtn,rp);
         recInd=new TextView(this); recInd.setText("● REC 00:00"); recInd.setTextColor(Color.RED); recInd.setTextSize(22);
         recInd.setBackgroundColor(Color.argb(180,0,0,0)); recInd.setPadding(25,10,25,10); recInd.setVisibility(View.INVISIBLE);
         FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(-2,-2); ip.gravity=Gravity.TOP|Gravity.RIGHT; ip.topMargin=60; ip.rightMargin=30; f.addView(recInd,ip);
@@ -130,6 +130,12 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
     }
     void stopMonitor(){ monRun=false; try{if(monRec!=null){monRec.stop();monRec.release();}}catch(Throwable e){} monRec=null; }
     public void onRequestPermissionsResult(int rq,String[] pm,int[] gr){ super.onRequestPermissionsResult(rq,pm,gr); if(rq==7)startMonitor(); }
+    android.graphics.drawable.GradientDrawable recStyle(boolean on){
+        android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
+        g.setShape(on?android.graphics.drawable.GradientDrawable.OVAL:android.graphics.drawable.GradientDrawable.RECTANGLE);
+        g.setCornerRadius(28); g.setColor(on?Color.parseColor("#e50914"):Color.argb(220,30,30,30));
+        g.setStroke(5,Color.parseColor("#e50914")); return g;
+    }
     void startRecord(){
         if(!camOpen){say("الكاميرا ما زال ما تحلات");return;}
         try{
@@ -160,12 +166,12 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
             runOnUiThread(()->{recInd.setVisibility(View.VISIBLE);});
             new Thread(()->{ while(recording){ long t=(System.currentTimeMillis()-recStart)/1000;
                 final String txt=String.format("● REC %02d:%02d",t/60,t%60); final boolean on=(t%2==0);
-                runOnUiThread(()->{recInd.setText(txt); recInd.setTextColor(on?Color.RED:Color.argb(120,255,0,0));});
+                runOnUiThread(()->{recInd.setText(txt); recInd.setTextColor(on?Color.RED:Color.argb(120,255,0,0)); recBtn.setBackground(recStyle(true)); recBtn.setAlpha(on?1f:0.45f);});
                 try{Thread.sleep(500);}catch(Exception e){} } }).start(); recBtn.setText("⏹ حبس التسجيل"); say("⏺ كنسجل داخل الهاتف: Movies/AlJamal/"+fn);
         }catch(Throwable e){ say("خطأ التسجيل: "+e); try{if(recorder!=null)recorder.release();}catch(Throwable x){} recorder=null; if(!live)startMonitor(); }
     }
     void stopRecord(){
-        recording=false; recBtn.setText("⏺ تسجيل"); if(recInd!=null)recInd.setVisibility(View.INVISIBLE);
+        recording=false; recBtn.setText("⏺ تسجيل"); recBtn.setBackground(recStyle(false)); recBtn.setAlpha(1f); if(recInd!=null)recInd.setVisibility(View.INVISIBLE);
         try{ if(cam!=null)cam.stopRenderCodec2(); }catch(Throwable e){}
         try{ if(recorder!=null){recorder.stop();recorder.release();} }catch(Throwable e){say("حبس التسجيل: "+e);}
         recorder=null;
