@@ -272,7 +272,7 @@ video::-webkit-media-controls{display:none!important}
 <div class="top"><div class="logo">AL<span>JAMAL</span> TV</div>
 <div><span id="badge">جاهز</span> <b id="timer">00:00:00</b></div></div>
 <div class="stats"><span id="up2">0 Mbps</span></div><div class="nameplate"><b id="shownName">ضيف البث</b><small>ضيف مباشر</small></div>
-<div class="audiometer"><span>🎤</span><div id="meter2"><div id="level2"></div></div></div><button id="stopBtn">⏹ حبس البث</button><div class="tools"><button id="pip">⧉</button><button id="flip">🔄</button><button id="usb">🔌</button><button id="mute">🎙️</button></div>
+<div class="audiometer"><span>🎤</span><div id="meter2"><div id="level2"></div></div></div><button id="stopBtn">⏹ حبس البث</button><div class="tools"><button id="pip">⧉</button><button id="flip">🔄</button><button id="mute">🎙️</button></div>
 </section>
 <aside class="panel">
 <h1>بث الضيف</h1><div class="sub">استعد للانضمام إلى البث المباشر</div>
@@ -366,7 +366,7 @@ $('pip').onclick=()=>{const v=$('v');try{if(v.webkitPresentationMode=='picture-i
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=$('v');try{if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else if(v.requestPictureInPicture)v.requestPictureInPicture()}catch(e){}}});
 $('flip').onclick=()=>{const s=$('cam');if(s.options.length>1){
  s.selectedIndex=(s.selectedIndex+1)%s.options.length;preview().catch(e=>alert('ما تبدلاتش الكاميرا: '+e.message));}};
-$('usb').onclick=()=>window.AndroidUSB?AndroidUSB.openUvc(name):alert('USB غير متوفر');
+
 $('share').onclick=async()=>{await navigator.clipboard.writeText(BASE+'/'+name);alert('تنسخ الرابط');};
 document.addEventListener('pointerdown',()=>{if(gctx)gctx.resume();if(ctx)ctx.resume();});
 let rt;addEventListener('orientationchange',()=>{clearTimeout(rt);
@@ -389,6 +389,7 @@ setInterval(async()=>{if(!pc||!live)return;const stats=await pc.getStats();let b
 <input id="chName" placeholder="مثلا: ahmed" autocomplete="off" autocapitalize="none" style="width:100%;padding:16px;border-radius:12px;border:1px solid #2b3648;background:#171e2a;color:#fff;font-size:20px;text-align:center;box-sizing:border-box">
 <div id="chPrev" style="color:#22c55e;font-weight:800;min-height:26px;margin:12px 0;direction:ltr"></div>
 <button id="chLive" style="width:100%;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:900;background:#e50914;color:#fff">🔴 طلع في المباشر</button>
+<button id="chUsb" style="width:100%;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:900;margin-top:10px;background:#2563eb;color:#fff">🔌 طلع بـ USB capture</button>
 <button id="chWatch" style="width:100%;border:1px solid #2b3648;border-radius:12px;padding:16px;font-size:18px;font-weight:900;margin-top:10px;background:#171e2a;color:#fff">👁 صفحة المشاهدة</button>
 <button id="chCopy" style="width:100%;border:0;padding:14px;font-size:15px;background:transparent;color:#9aa7ba">🔗 نسخ رابط المشاهدة</button>
 </div></div>
@@ -401,6 +402,7 @@ ch.oninput=updCh;updCh();
 document.getElementById('chLive').onclick=()=>{const n=updCh();if(!n)return alert('كتب السمية أولا');
 name=n;document.getElementById('shownName').textContent=n.toUpperCase();
 document.getElementById('home').style.display='none';window.startPreview();};
+document.getElementById('chUsb').onclick=()=>{const n=updCh();if(!n)return alert('كتب السمية أولا');if(!window.AndroidUSB)return alert('USB غير متوفر');name=n;AndroidUSB.openUvc(n);};
 document.getElementById('chWatch').onclick=()=>{const n=updCh();if(n)location.href=BASE+'/'+n;};
 document.getElementById('chCopy').onclick=async()=>{const n=updCh();if(n){await navigator.clipboard.writeText(BASE+'/'+n);alert('تنسخ الرابط');}};
 </script>
