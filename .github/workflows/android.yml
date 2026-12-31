@@ -33,8 +33,8 @@ jobs:
           ./gradlew assembleDebug > /tmp/build.log 2>&1; EC=$?
           tail -60 /tmp/build.log
           sed -n "/What went wrong/,+8p" /tmp/build.log | head -10 | while read -r l; do echo "::error::$l"; done
+          if [ $EC -eq 0 ]; then cp app/build/outputs/apk/debug/app-debug.apk ../AlJamalLive.apk; ls -lh ../AlJamalLive.apk; fi
           exit $EC
-          cp app/build/outputs/apk/debug/app-debug.apk ../AlJamalLive.apk
       - name: Publish download link
         env:
           GH_TOKEN: ${{ github.token }}
