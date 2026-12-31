@@ -31,6 +31,7 @@ public class MainActivity extends BridgeActivity {
             }
         });
         this.bridge.getWebView().addJavascriptInterface(new Object(){
+            @JavascriptInterface public void openUvc(){startActivity(new Intent(MainActivity.this,UvcActivity.class));}
             @JavascriptInterface public String list(){
                 UsbManager m=(UsbManager)getSystemService(USB_SERVICE);
                 StringBuilder b=new StringBuilder();
