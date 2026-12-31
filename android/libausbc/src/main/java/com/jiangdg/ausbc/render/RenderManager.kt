@@ -67,6 +67,9 @@ class RenderManager(
     private var mCameraRender: CameraRender? = null
     private var mScreenRender: ScreenRender? = null
     private var mEncodeRender: EncodeRender? = null
+    private var mRenderCodecThread2: HandlerThread? = null
+    private var mRenderCodecHandler2: Handler? = null
+    private var mEncodeRender2: EncodeRender? = null
     private var mCaptureRender: CaptureRender? = null
     private var mCameraSurfaceTexture: SurfaceTexture? = null
     private var mTransformMatrix: FloatArray = FloatArray(16)
@@ -150,6 +153,10 @@ class RenderManager(
             MSG_GL_STOP_RENDER_CODEC -> {
                 stopRenderCodecInternal()
             }
+            MSG_GL_START_RENDER_CODEC2 -> {
+                (msg.obj as Triple<*, *, *>).apply { startRenderCodecInternal2(first as Surface, second as Int, third as Int) }
+            }
+            MSG_GL_STOP_RENDER_CODEC2 -> { stopRenderCodecInternal2() }
             MSG_GL_ROUTE_ANGLE -> {
                 (msg.obj as? RotateType)?.apply {
                     mCameraRender?.setRotateAngle(this)
@@ -300,6 +307,10 @@ class RenderManager(
     fun stopRenderCodec() {
         mRenderHandler?.obtainMessage(MSG_GL_STOP_RENDER_CODEC)?.sendToTarget()
     }
+    fun startRenderCodec2(inputSurface: Surface, width: Int, height: Int) {
+        mRenderHandler?.obtainMessage(MSG_GL_START_RENDER_CODEC2, Triple(inputSurface, width, height))?.sendToTarget()
+    }
+    fun stopRenderCodec2() { mRenderHandler?.obtainMessage(MSG_GL_STOP_RENDER_CODEC2)?.sendToTarget() }
 
     /**
      * Set render size
@@ -411,7 +422,29 @@ class RenderManager(
     private fun drawFrame2Codec(textureId: Int, timeStamps: Long) {
         Pair(textureId, timeStamps).apply {
             mRenderCodecHandler?.obtainMessage(MSG_GL_RENDER_CODEC_DRAW, this)?.sendToTarget()
+            mRenderCodecHandler2?.obtainMessage(MSG_GL_RENDER_CODEC_DRAW, this)?.sendToTarget()
         }
+    }
+    private fun startRenderCodecInternal2(surface: Surface, w: Int, h: Int) {
+        stopRenderCodecInternal2()
+        mRenderCodecThread2 = HandlerThread(RENDER_CODEC_THREAD + "2"); mRenderCodecThread2?.start()
+        mRenderCodecHandler2 = Handler(mRenderCodecThread2!!.looper) { message ->
+            when (message.what) {
+                MSG_GL_RENDER_CODEC_INIT -> { (message.obj as Pair<*, *>).apply {
+                    mEncodeRender2 = EncodeRender(mContext); mEncodeRender2?.initEGLEvn(first as EGLContext)
+                    mEncodeRender2?.setupSurface(second as Surface); mEncodeRender2?.initGLES() } }
+                MSG_GL_RENDER_CODEC_CHANGED_SIZE -> { (message.obj as Pair<*, *>).apply { mEncodeRender2?.setSize(first as Int, second as Int) } }
+                MSG_GL_RENDER_CODEC_DRAW -> { (message.obj as Pair<*, *>).apply {
+                    mEncodeRender2?.drawFrame(first as Int); mEncodeRender2?.swapBuffers(second as Long) } }
+                MSG_GL_RENDER_CODEC_RELEASE -> { mEncodeRender2?.releaseGLES(); mEncodeRender2 = null }
+            }; true }
+        mScreenRender?.getCurrentContext()?.let {
+            mRenderCodecHandler2?.obtainMessage(MSG_GL_RENDER_CODEC_INIT, Pair(it, surface))?.sendToTarget() }
+        mRenderCodecHandler2?.obtainMessage(MSG_GL_RENDER_CODEC_CHANGED_SIZE, Pair(w, h))?.sendToTarget()
+    }
+    private fun stopRenderCodecInternal2() {
+        mRenderCodecHandler2?.obtainMessage(MSG_GL_RENDER_CODEC_RELEASE)?.sendToTarget()
+        mRenderCodecThread2?.quitSafely(); mRenderCodecThread2 = null; mRenderCodecHandler2 = null
     }
 
     private fun stopRenderCodecInternal() {
@@ -525,6 +558,8 @@ class RenderManager(
         private const val MSG_GL_REMOVE_EFFECT = 0x07
         private const val MSG_GL_SAVE_IMAGE = 0x08
         private const val MSG_GL_ROUTE_ANGLE = 0x09
+        private const val MSG_GL_START_RENDER_CODEC2 = 0x0A
+        private const val MSG_GL_STOP_RENDER_CODEC2 = 0x0B
 
         // codec
         private const val MSG_GL_RENDER_CODEC_INIT = 0x11

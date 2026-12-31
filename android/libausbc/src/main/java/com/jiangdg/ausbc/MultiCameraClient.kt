@@ -815,6 +815,8 @@ class MultiCameraClient(ctx: Context, callback: IDeviceConnectCallBack?) {
          */
         fun startRenderCodec(surface: Surface, w: Int, h: Int) { mRenderManager?.startRenderCodec(surface, w, h) }
         fun stopRenderCodec() { mRenderManager?.stopRenderCodec() }
+        fun startRenderCodec2(surface: Surface, w: Int, h: Int) { mRenderManager?.startRenderCodec2(surface, w, h) }
+        fun stopRenderCodec2() { mRenderManager?.stopRenderCodec2() }
         fun addPreviewDataCallBack(callBack: IPreviewDataCallBack) {
             if (mPreviewDataCbList.contains(callBack)) {
                 return

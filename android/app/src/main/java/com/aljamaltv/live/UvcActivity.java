@@ -19,7 +19,7 @@ import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
-    AspectRatioTextureView view; TextView status,stats; ProgressBar meterL,meterR; android.media.AudioRecord monRec; volatile boolean monRun; long lastBytes,lastT; Button liveBtn;
+    AspectRatioTextureView view; TextView status,stats; ProgressBar meterL,meterR; android.media.AudioRecord monRec; volatile boolean monRun; long lastBytes,lastT; Button liveBtn,recBtn; android.media.MediaRecorder recorder; android.net.Uri recUri; boolean recording;
     String name=""; boolean live,feed=false, camOpen=false; int fc=0; java.util.concurrent.atomic.AtomicBoolean convBusy=new java.util.concurrent.atomic.AtomicBoolean(); java.util.concurrent.ExecutorService convEx=java.util.concurrent.Executors.newSingleThreadExecutor();
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl; MultiCameraClient.ICamera cam; SurfaceTextureHelper helper;
@@ -56,6 +56,10 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
           pb.setLayoutParams(new LinearLayout.LayoutParams(520,26)); row.addView(pb); meters.addView(row);
           if(lab.equals("L"))meterL=pb; else meterR=pb; }
         FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-2,-2); mp.gravity=Gravity.BOTTOM|Gravity.START; mp.bottomMargin=40; mp.leftMargin=30; f.addView(meters,mp); meters.post(()->startMonitor());
+        recBtn=new Button(this); recBtn.setText("⏺ تسجيل"); recBtn.setTextSize(20); recBtn.setPadding(35,30,35,30);
+        recBtn.setBackgroundColor(Color.argb(200,40,40,40)); recBtn.setTextColor(Color.WHITE);
+        recBtn.setOnClickListener(v->{ if(recording)stopRecord(); else startRecord(); });
+        FrameLayout.LayoutParams rp=new FrameLayout.LayoutParams(-2,-2); rp.gravity=Gravity.BOTTOM|Gravity.END; rp.bottomMargin=160; rp.rightMargin=30; f.addView(recBtn,rp);
         Button back=new Button(this); back.setText("⬅ رجوع");
         back.setOnClickListener(v->{stopLive();finish();});
         FrameLayout.LayoutParams kp=new FrameLayout.LayoutParams(-2,-2);
@@ -123,6 +127,46 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
     }
     void stopMonitor(){ monRun=false; try{if(monRec!=null){monRec.stop();monRec.release();}}catch(Throwable e){} monRec=null; }
     public void onRequestPermissionsResult(int rq,String[] pm,int[] gr){ super.onRequestPermissionsResult(rq,pm,gr); if(rq==7)startMonitor(); }
+    void startRecord(){
+        if(!camOpen){say("الكاميرا ما زال ما تحلات");return;}
+        try{
+            if(!live)stopMonitor();
+            String fn="AlJamal_"+new java.text.SimpleDateFormat("yyyyMMdd_HHmmss").format(new java.util.Date())+".mp4";
+            android.content.ContentValues cv=new android.content.ContentValues();
+            cv.put(android.provider.MediaStore.Video.Media.DISPLAY_NAME,fn);
+            cv.put(android.provider.MediaStore.Video.Media.MIME_TYPE,"video/mp4");
+            cv.put(android.provider.MediaStore.Video.Media.RELATIVE_PATH,"Movies/AlJamal");
+            cv.put(android.provider.MediaStore.Video.Media.IS_PENDING,1);
+            recUri=getContentResolver().insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,cv);
+            android.os.ParcelFileDescriptor pfd=getContentResolver().openFileDescriptor(recUri,"w");
+            recorder=new android.media.MediaRecorder();
+            recorder.setAudioSource(android.media.MediaRecorder.AudioSource.MIC);
+            recorder.setVideoSource(android.media.MediaRecorder.VideoSource.SURFACE);
+            recorder.setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4);
+            recorder.setOutputFile(pfd.getFileDescriptor());
+            recorder.setVideoEncoder(android.media.MediaRecorder.VideoEncoder.H264);
+            recorder.setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC);
+            recorder.setVideoSize(1920,1080); recorder.setVideoFrameRate(30); recorder.setVideoEncodingBitRate(12000000);
+            recorder.setAudioChannels(2); recorder.setAudioSamplingRate(48000); recorder.setAudioEncodingBitRate(192000);
+            android.media.AudioManager am=(android.media.AudioManager)getSystemService(Context.AUDIO_SERVICE);
+            for(android.media.AudioDeviceInfo d:am.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS))
+                if(d.getType()==android.media.AudioDeviceInfo.TYPE_USB_DEVICE||d.getType()==android.media.AudioDeviceInfo.TYPE_USB_HEADSET){recorder.setPreferredDevice(d);break;}
+            recorder.prepare();
+            cam.startRenderCodec2(recorder.getSurface(),1920,1080);
+            recorder.start(); recording=true; recBtn.setText("⏹ حبس التسجيل"); say("⏺ كنسجل داخل الهاتف: Movies/AlJamal/"+fn);
+        }catch(Throwable e){ say("خطأ التسجيل: "+e); try{if(recorder!=null)recorder.release();}catch(Throwable x){} recorder=null; if(!live)startMonitor(); }
+    }
+    void stopRecord(){
+        recording=false; recBtn.setText("⏺ تسجيل");
+        try{ if(cam!=null)cam.stopRenderCodec2(); }catch(Throwable e){}
+        try{ if(recorder!=null){recorder.stop();recorder.release();} }catch(Throwable e){say("حبس التسجيل: "+e);}
+        recorder=null;
+        try{ android.content.ContentValues cv=new android.content.ContentValues();
+            cv.put(android.provider.MediaStore.Video.Media.IS_PENDING,0);
+            if(recUri!=null)getContentResolver().update(recUri,cv,null,null); }catch(Throwable e){}
+        say("✅ تسجل الفيديو في Movies/AlJamal");
+        if(!live&&meterL!=null)meterL.postDelayed(()->startMonitor(),700);
+    }
     void startLive(){
         if(name.isEmpty()){say("ما كايناش سمية القناة");return;}
         if(!camOpen){say("الكاميرا ما زال ما تحلات");return;}
