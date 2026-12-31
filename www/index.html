@@ -460,4 +460,17 @@ pip.onclick=goPip;
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&document.body.classList.contains('live'))goPip();});
 </script>
+
+<script>
+/*pipfix*/
+const pip2=document.getElementById('pip');
+pip2.onclick=async()=>{const v=document.querySelector('video');
+ v.muted=true;v.playsInline=true;
+ try{await v.play();}catch(e){}
+ try{
+  if(v.webkitPresentationMode==='picture-in-picture')v.webkitSetPresentationMode('inline');
+  else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');
+  else await v.requestPictureInPicture();
+ }catch(e){}};
+</script>
 </body></html>
