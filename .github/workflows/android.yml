@@ -32,7 +32,7 @@ jobs:
           set +e
           ./gradlew assembleDebug > /tmp/build.log 2>&1; EC=$?
           tail -60 /tmp/build.log
-          tail -25 /tmp/build.log | while read -r l; do echo "::error::$l"; done
+          sed -n "/What went wrong/,+8p" /tmp/build.log | head -10 | while read -r l; do echo "::error::$l"; done
           exit $EC
           cp app/build/outputs/apk/debug/app-debug.apk ../AlJamalLive.apk
       - name: Publish download link
