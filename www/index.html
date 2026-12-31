@@ -241,6 +241,14 @@ body.live #stopBtn{position:static!important;transform:none!important;margin:0!i
  body:not(.live) .panel{flex:1!important;min-width:0!important}
  body:not(.live) select{width:100%!important;max-width:100%!important;text-overflow:ellipsis!important}
 }
+
+/*livemode25*/
+body.live #stopBtn{display:flex!important;position:static!important;visibility:visible!important;opacity:1!important}
+@media (orientation:portrait){
+ body:not(.live) .app{flex-direction:column!important;justify-content:flex-start!important}
+ body:not(.live) .stage{width:min(92vw,calc((100dvh - 360px)*9/16))!important;flex:none!important;margin:8px auto!important}
+ body:not(.live) .panel{width:94vw!important;margin:0 auto!important}
+}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -518,5 +526,13 @@ document.getElementById('pip').onclick=async()=>{
 /*stopingroup*/
 const t=document.querySelector('.tools'),sb=document.getElementById('stopBtn');
 if(t&&sb)t.appendChild(sb);
+</script>
+
+<script>
+/*stopforce*/
+setInterval(()=>{
+ const t=document.querySelector('.tools'),sb=document.getElementById('stopBtn');
+ if(t&&sb&&sb.parentElement!==t)t.appendChild(sb);
+},500);
 </script>
 </body></html>
