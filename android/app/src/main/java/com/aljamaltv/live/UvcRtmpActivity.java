@@ -12,7 +12,7 @@ import com.pedro.encoder.input.sources.audio.MicrophoneSource;
 import com.pedro.encoder.input.sources.video.VideoSource;
 import com.pedro.library.generic.GenericStream;
 public class UvcRtmpActivity extends MultiCameraActivity implements ICameraStateCallBack,ConnectChecker{
- AspectRatioTextureView view;TextView status;Button btn;String url;
+ AspectRatioTextureView view;TextureView enc;TextView status;Button btn;String url;
  MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;long startT;
  VideoSource src=new VideoSource(){
   boolean run;
@@ -40,12 +40,16 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   btn.setPadding(40,35,40,35);btn.setBackgroundColor(Color.parseColor("#e50914"));btn.setTextColor(Color.WHITE);
   FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-2,-2);
   bp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL;bp.bottomMargin=160;f.addView(btn,bp);
+  enc=new TextureView(this);
+  FrameLayout.LayoutParams ep=new FrameLayout.LayoutParams(480,270);
+  ep.gravity=Gravity.BOTTOM|Gravity.LEFT;ep.bottomMargin=40;ep.leftMargin=40;f.addView(enc,ep);
   stream=new GenericStream(this,this,src,new MicrophoneSource());
   btn.setOnClickListener(v->{
    if(stream.isStreaming()){stream.stopStream();btn.setText("🔴 بدا البث");say("وقف البث");}
    else if(!camOpen)say("الـ capture باقي ما تفتحش");
    else try{
     stream.prepareVideo(1920,1080,30,6000000);stream.prepareAudio(128000,true,44100);
+    if(!stream.isOnPreview())stream.startPreview(enc);
     stream.startStream(url);btn.setText("⏹ وقف البث");say("كنتصل...");
    }catch(Throwable e){say("غلط: "+e.getMessage());}
   });
