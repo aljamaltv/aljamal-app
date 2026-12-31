@@ -163,6 +163,10 @@ body:not(.live) .tools button{width:44px!important;height:40px!important;border-
 body:not(.live) .tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body:not(.live) #mute{color:#4ade80!important}
 body:not(.live) #chatBtn,body:not(.live) #spkBtn,body:not(.live) #pip{display:none!important}
+
+/*livemode9*/
+.guestname{position:fixed!important;right:10px!important;left:auto!important;bottom:18px!important;top:auto!important;z-index:40!important}
+body.live .audiometer{left:50%!important;transform:translateX(-50%);bottom:72px!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -337,5 +341,10 @@ setI('mute','mic');setI('camBtn','cam');setI('flip','flip');setI('setBtn','gear'
 document.getElementById('camBtn').addEventListener('click',()=>setTimeout(()=>setI('camBtn','cam'),50));
 document.getElementById('mute').addEventListener('click',()=>setTimeout(()=>setI('mute','mic'),50));
 document.getElementById('setBtn').addEventListener('click',e=>e.currentTarget.classList.toggle('on'));
+</script>
+
+<script>
+const g=[...document.querySelectorAll('div,span')].filter(e=>e.textContent.includes('ضيف مباشر')).sort((a,b)=>a.textContent.length-b.textContent.length)[0];
+if(g)g.classList.add('guestname');
 </script>
 </body></html>
