@@ -109,7 +109,7 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
  protected void onCameraAttached(MultiCameraClient.ICamera c){say("تلقى: "+c.getUsbDevice().getProductName());}
  protected void onCameraDetached(MultiCameraClient.ICamera c){say("تفصل الـ capture");camOpen=false;}
  protected void onCameraConnected(MultiCameraClient.ICamera c){cam=c;c.setCameraStateCallBack(this);
-  c.openCamera(view,new CameraRequest.Builder().setPreviewWidth(1920).setPreviewHeight(1080).create());}
+  c.openCamera(view,new CameraRequest.Builder().setPreviewWidth(1920).setPreviewHeight(1080).setRenderMode(CameraRequest.RenderMode.OPENGL).create());}
  protected void onCameraDisConnected(MultiCameraClient.ICamera c){c.closeCamera();}
  public void onCameraState(MultiCameraClient.ICamera c,State s,String m){
   camOpen=(s==State.OPENED);say(camOpen?"✅ الـ capture خدام، ضغط START STREAM":s+" "+(m==null?"":m));}
