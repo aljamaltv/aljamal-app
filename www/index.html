@@ -296,11 +296,12 @@ let pc,stream,live=false,ctx,gctx,gint,seconds=0,timerId;
 const $=id=>document.getElementById(id);
 $('shownName').textContent=name.toUpperCase();
 async function preview(){
+ if(stream)stream.getVideoTracks().forEach(t=>t.stop());
  const cam=$('cam').value,[W,H]=$('res').value.split('x').map(Number),mic=$('mic').value;
  const aud=mic?{deviceId:{exact:mic},echoCancellation:false,noiseSuppression:false,autoGainControl:true}:{echoCancellation:false,noiseSuppression:false,autoGainControl:true};
  const vid=m=>Object.assign(cam?{deviceId:{exact:cam}}:{},{width:m,height:m==1920?1080:H,frameRate:{ideal:30}});
- let ns;try{ns=await navigator.mediaDevices.getUserMedia({video:{...vid(W),width:{exact:W},height:{exact:H}},audio:aud});}
- catch(e){ns=await navigator.mediaDevices.getUserMedia({video:{...vid(W),width:{ideal:W},height:{ideal:H}},audio:aud});}
+ let ns;try{ns=await navigator.mediaDevices.getUserMedia({video:{...vid(W),width:{ideal:W},height:{ideal:H}},audio:aud});}
+ catch(e){ns=await navigator.mediaDevices.getUserMedia({video:cam?{deviceId:{exact:cam}}:true,audio:aud});}
  if(gctx)gctx.close();gctx=new AudioContext();
  const src=gctx.createMediaStreamSource(ns),g=gctx.createGain();g.gain.value=2;
  const comp=gctx.createDynamicsCompressor(),dest=gctx.createMediaStreamDestination();
@@ -361,7 +362,7 @@ $('mute').onclick=e=>{if(stream&&stream._raw){stream._raw.enabled=!stream._raw.e
 $('pip').onclick=()=>{const v=$('v');try{if(v.webkitPresentationMode=='picture-in-picture')v.webkitSetPresentationMode('inline');else v.webkitSetPresentationMode('picture-in-picture')}catch(e){alert(e.message)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=$('v');try{if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else if(v.requestPictureInPicture)v.requestPictureInPicture()}catch(e){}}});
 $('flip').onclick=()=>{const s=$('cam');if(s.options.length>1){
- s.selectedIndex=(s.selectedIndex+1)%s.options.length;preview();}};
+ s.selectedIndex=(s.selectedIndex+1)%s.options.length;preview().catch(e=>alert('ما تبدلاتش الكاميرا: '+e.message));}};
 $('share').onclick=async()=>{await navigator.clipboard.writeText(BASE+'/'+name);alert('تنسخ الرابط');};
 document.addEventListener('pointerdown',()=>{if(gctx)gctx.resume();if(ctx)ctx.resume();});
 let rt;addEventListener('orientationchange',()=>{clearTimeout(rt);
