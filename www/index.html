@@ -269,7 +269,7 @@ body.live #stopBtn{order:99!important}
 <div class="top"><div class="logo">AL<span>JAMAL</span> TV</div>
 <div><span id="badge">جاهز</span> <b id="timer">00:00:00</b></div></div>
 <div class="stats"><span id="up2">0 Mbps</span></div><div class="nameplate"><b id="shownName">ضيف البث</b><small>ضيف مباشر</small></div>
-<div class="audiometer"><span>🎤</span><div id="meter2"><div id="level2"></div></div></div><button id="stopBtn">⏹ حبس البث</button><div class="tools"><button id="pip">⧉</button><button id="flip">🔄</button><button id="mute">🎙️</button></div>
+<div class="audiometer"><span>🎤</span><div id="meter2"><div id="level2"></div></div></div><button id="stopBtn">⏹ حبس البث</button><div class="tools"><button id="pip">⧉</button><button id="flip">🔄</button><button id="usb">🔌</button><button id="mute">🎙️</button></div>
 </section>
 <aside class="panel">
 <h1>بث الضيف</h1><div class="sub">استعد للانضمام إلى البث المباشر</div>
@@ -363,6 +363,7 @@ $('pip').onclick=()=>{const v=$('v');try{if(v.webkitPresentationMode=='picture-i
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=$('v');try{if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else if(v.requestPictureInPicture)v.requestPictureInPicture()}catch(e){}}});
 $('flip').onclick=()=>{const s=$('cam');if(s.options.length>1){
  s.selectedIndex=(s.selectedIndex+1)%s.options.length;preview().catch(e=>alert('ما تبدلاتش الكاميرا: '+e.message));}};
+$('usb').onclick=()=>alert(window.AndroidUSB?AndroidUSB.list():'USB غير متوفر');
 $('share').onclick=async()=>{await navigator.clipboard.writeText(BASE+'/'+name);alert('تنسخ الرابط');};
 document.addEventListener('pointerdown',()=>{if(gctx)gctx.resume();if(ctx)ctx.resume();});
 let rt;addEventListener('orientationchange',()=>{clearTimeout(rt);

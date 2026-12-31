@@ -3,6 +3,11 @@ package com.aljamaltv.live;
 import android.Manifest;
 import android.os.Bundle;
 import android.webkit.PermissionRequest;
+import android.webkit.JavascriptInterface;
+import android.hardware.usb.*;
+import android.content.*;
+import android.app.PendingIntent;
+import java.util.*;
 import androidx.activity.EdgeToEdge;
 import androidx.core.app.ActivityCompat;
 import com.getcapacitor.BridgeActivity;
@@ -25,5 +30,22 @@ public class MainActivity extends BridgeActivity {
                 runOnUiThread(() -> request.grant(request.getResources()));
             }
         });
+        this.bridge.getWebView().addJavascriptInterface(new Object(){
+            @JavascriptInterface public String list(){
+                UsbManager m=(UsbManager)getSystemService(USB_SERVICE);
+                StringBuilder b=new StringBuilder();
+                for(UsbDevice d:m.getDeviceList().values()){
+                    b.append(d.getDeviceName()).append(" | ").append(d.getProductName())
+                     .append(" | VID=").append(d.getVendorId()).append(" PID=").append(d.getProductId())
+                     .append(" | perm=").append(m.hasPermission(d)).append("\n");
+                    if(!m.hasPermission(d)){
+                        PendingIntent pi=PendingIntent.getBroadcast(MainActivity.this,0,
+                          new Intent("com.aljamaltv.USB"),PendingIntent.FLAG_IMMUTABLE);
+                        m.requestPermission(d,pi);
+                    }
+                }
+                return b.length()==0?"ما كاين حتى جهاز USB موصول":b.toString();
+            }
+        },"AndroidUSB");
     }
 }
