@@ -19,7 +19,7 @@ import java.nio.ByteBuffer;
 import java.util.*;
 import java.util.concurrent.*;
 public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
-    AspectRatioTextureView view; TextView status,stats; ProgressBar meterL,meterR; long lastBytes,lastT; Button liveBtn;
+    AspectRatioTextureView view; TextView status,stats; ProgressBar meterL,meterR; android.media.AudioRecord monRec; volatile boolean monRun; long lastBytes,lastT; Button liveBtn;
     String name=""; boolean live,feed=false, camOpen=false; int fc=0; java.util.concurrent.atomic.AtomicBoolean convBusy=new java.util.concurrent.atomic.AtomicBoolean(); java.util.concurrent.ExecutorService convEx=java.util.concurrent.Executors.newSingleThreadExecutor();
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
     EglBase egl; MultiCameraClient.ICamera cam; SurfaceTextureHelper helper;
@@ -55,7 +55,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
           ProgressBar pb=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); pb.setMax(100); pb.setProgress(0);
           pb.setLayoutParams(new LinearLayout.LayoutParams(520,26)); row.addView(pb); meters.addView(row);
           if(lab.equals("L"))meterL=pb; else meterR=pb; }
-        FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-2,-2); mp.gravity=Gravity.BOTTOM|Gravity.START; mp.bottomMargin=40; mp.leftMargin=30; f.addView(meters,mp);
+        FrameLayout.LayoutParams mp=new FrameLayout.LayoutParams(-2,-2); mp.gravity=Gravity.BOTTOM|Gravity.START; mp.bottomMargin=40; mp.leftMargin=30; f.addView(meters,mp); meters.post(()->startMonitor());
         Button back=new Button(this); back.setText("⬅ رجوع");
         back.setOnClickListener(v->{stopLive();finish();});
         FrameLayout.LayoutParams kp=new FrameLayout.LayoutParams(-2,-2);
@@ -104,10 +104,29 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
             frame.release();
         }catch(Throwable e){} finally{convBusy.set(false);} });
     }
+    void startMonitor(){
+        if(monRun||live)return;
+        if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},7);return;}
+        int sr=48000; int buf=android.media.AudioRecord.getMinBufferSize(sr,android.media.AudioFormat.CHANNEL_IN_STEREO,android.media.AudioFormat.ENCODING_PCM_16BIT);
+        try{ monRec=new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.MIC,sr,android.media.AudioFormat.CHANNEL_IN_STEREO,android.media.AudioFormat.ENCODING_PCM_16BIT,Math.max(buf,sr/5)); }catch(Throwable e){return;}
+        android.media.AudioManager am=(android.media.AudioManager)getSystemService(Context.AUDIO_SERVICE);
+        for(android.media.AudioDeviceInfo d:am.getDevices(android.media.AudioManager.GET_DEVICES_INPUTS))
+            if(d.getType()==android.media.AudioDeviceInfo.TYPE_USB_DEVICE||d.getType()==android.media.AudioDeviceInfo.TYPE_USB_HEADSET){monRec.setPreferredDevice(d);break;}
+        if(monRec.getState()!=android.media.AudioRecord.STATE_INITIALIZED)return;
+        monRun=true; monRec.startRecording();
+        new Thread(()->{ short[] b=new short[2048];
+            while(monRun&&monRec!=null){ int n=monRec.read(b,0,b.length); if(n<=0)continue; int pl=0,pr=0;
+                for(int i=0;i+1<n;i+=2){pl=Math.max(pl,Math.abs((int)b[i])); pr=Math.max(pr,Math.abs((int)b[i+1]));}
+                final int fl=pl*100/32768, fr=pr*100/32768;
+                if(meterL!=null)meterL.post(()->{meterL.setProgress(fl);meterR.setProgress(fr);}); }
+        }).start();
+    }
+    void stopMonitor(){ monRun=false; try{if(monRec!=null){monRec.stop();monRec.release();}}catch(Throwable e){} monRec=null; }
+    public void onRequestPermissionsResult(int rq,String[] pm,int[] gr){ super.onRequestPermissionsResult(rq,pm,gr); if(rq==7)startMonitor(); }
     void startLive(){
         if(name.isEmpty()){say("ما كايناش سمية القناة");return;}
         if(!camOpen){say("الكاميرا ما زال ما تحلات");return;}
-        live=true; liveBtn.setText("⏹ حبس البث"); say("كنتصل بالسيرفر...");
+        stopMonitor(); live=true; liveBtn.setText("⏹ حبس البث"); say("كنتصل بالسيرفر...");
         new Thread(()->{
             try{
                 say("1 كنبدا WebRTC");PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(getApplicationContext()).createInitializationOptions());
@@ -196,7 +215,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         for(String l:sdp.split("\r\n")){ if(l.startsWith("a=fmtp:")&&l.contains("minptime")&&!l.contains("stereo=1"))l=l+";stereo=1;sprop-stereo=1"; if(l.startsWith("m=video ")){ String[] t=l.split(" "); java.util.List<String> pts=new java.util.ArrayList<>(); for(int i=3;i<t.length;i++)pts.add(t[i]); pts.sort((a,b)->h264.getOrDefault(b,-1)-h264.getOrDefault(a,-1)); l=t[0]+" "+t[1]+" "+t[2]+" "+String.join(" ",pts); } out.append(l).append("\r\n"); }
         return out.toString();
     }
-    void stopLive(){
+    void stopLive(){ if(meterL!=null)meterL.postDelayed(()->startMonitor(),900);
         live=false; feed=false; obs=null;
         if(cam!=null)cam.stopRenderCodec();
         if(helper!=null){helper.stopListening();helper.dispose();helper=null;}
