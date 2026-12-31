@@ -575,4 +575,14 @@ setInterval(()=>{
  b[2].classList.remove('off');b[3]&&b[3].classList.remove('off');
 },150);
 </script>
+
+<script>
+/*hideguesttitle*/
+setInterval(()=>{
+ document.querySelectorAll('h1,h2,h3,div,span,p').forEach(e=>{
+  if(e.children.length===0&&e.textContent.trim()==='بث الضيف')
+   e.style.display='none';
+ });
+},300);
+</script>
 </body></html>
