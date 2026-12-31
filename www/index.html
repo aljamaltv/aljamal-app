@@ -382,7 +382,7 @@ setInterval(async()=>{if(!pc||!live)return;const stats=await pc.getStats();let b
   $('conn').textContent=mbps>3?'ممتازة ●●●●':mbps>1?'مزيانة ●●●':'ضعيفة ●';}
  lastBytes=bytes;lastTime=now;},1000);
 </script>
-<div id="home" style="position:fixed;inset:0;background:#07090d;z-index:99;display:grid;place-items:center;padding:18px;direction:rtl">
+<div id="home" style="position:fixed;inset:0;background:#07090d;z-index:99;display:grid;place-items:start center;overflow-y:auto;padding:18px;direction:rtl">
 <div style="width:min(480px,100%);background:#10141c;border:1px solid #222a38;border-radius:20px;padding:28px;text-align:center;color:#fff;font-family:Arial">
 <img src="https://tv.aljamaltv.com/dl/logo.png" style="height:96px;max-width:80%;object-fit:contain">
 <p style="color:#9aa7ba;line-height:1.7">كتب سمية القناة ديالك، وطلع في المباشر. الناس يتفرجو في نفس السمية.</p>
@@ -412,6 +412,8 @@ document.getElementById('home').style.display='none';window.startPreview();};
 document.getElementById('chUsb').onclick=()=>{const n=updCh();if(!n)return alert('كتب السمية أولا');if(!window.AndroidUSB)return alert('USB غير متوفر');name=n;AndroidUSB.openUvc(n);};
 document.getElementById('chWatch').onclick=()=>{const n=updCh();if(n)location.href=BASE+'/'+n;};
 document.getElementById('chCopy').onclick=async()=>{const n=updCh();if(n){await navigator.clipboard.writeText(BASE+'/'+n);alert('تنسخ الرابط');}};
+['rtmpUrl','rtmpKey','chName'].forEach(id=>{const el=document.getElementById(id);
+el.addEventListener('focus',()=>setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),300));});
 document.getElementById('chRtmp').onclick=()=>{const b=document.getElementById('rtmpBox');b.style.display=b.style.display=='none'?'block':'none';};
 function rtmpFull(){const u=document.getElementById('rtmpUrl').value.trim().replace(/\/$/,''),k=document.getElementById('rtmpKey').value.trim();
 if(!/^rtmps?:\/\//.test(u))return alert('لصق رابط السيرفر، خاصو يبدا بـ rtmp://'),null;
