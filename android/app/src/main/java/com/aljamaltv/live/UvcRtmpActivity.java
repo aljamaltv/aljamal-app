@@ -88,8 +88,6 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
     stream.getGlInterface().setAutoHandleOrientation(false);
     stream.getGlInterface().setAspectRatioMode(com.pedro.encoder.utils.gl.AspectRatioMode.Fill);
     stream.getGlInterface().setForceRender(true,30);
-    if(!stream.isOnPreview()){dummy=new SurfaceTexture(0);dummy.setDefaultBufferSize(qw,qh);
-     stream.startPreview(dummy,qw,qh);}
     stream.startStream(url);btn.setText("⏹ STOP STREAM");say("كنتصل...");
    }catch(Throwable e){say("غلط: "+e.getMessage());}
   });
