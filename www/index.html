@@ -131,7 +131,7 @@ video{object-fit:contain;background:#000}
 <button onclick="alert('سمح للكاميرا والميكروفون، ومن بعد اضغط بدء البث')">؟ مساعدة</button></div>
 </aside></main>
 <script>
-let name=localStorage.getItem('channel')||'';const BASE='https://tv.aljamaltv.com';
+let name='';const BASE='https://tv.aljamaltv.com';
 let pc,stream,live=false,ctx,gctx,gint,seconds=0,timerId;
 const $=id=>document.getElementById(id);
 $('shownName').textContent=name.toUpperCase();
