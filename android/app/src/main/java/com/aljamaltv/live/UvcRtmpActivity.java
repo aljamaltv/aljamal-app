@@ -12,7 +12,7 @@ import com.pedro.encoder.input.sources.audio.MicrophoneSource;
 import com.pedro.encoder.input.sources.video.VideoSource;
 import com.pedro.library.generic.GenericStream;
 public class UvcRtmpActivity extends MultiCameraActivity implements ICameraStateCallBack,ConnectChecker{
- AspectRatioTextureView view;TextureView enc;TextView status;Button btn;String url;
+ AspectRatioTextureView view;SurfaceTexture dummy;MicrophoneSource mic;TextView status;Button btn;String url;
  MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;
  VideoSource src=new VideoSource(){
   boolean run;
@@ -39,36 +39,44 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
   status.setText("كنتسنى الـ capture... وصلو بـ USB");
   FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2);
   lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;lp.topMargin=30;f.addView(status,lp);
-  enc=new TextureView(this);
-  FrameLayout.LayoutParams ep=new FrameLayout.LayoutParams(320,180);
-  ep.gravity=Gravity.BOTTOM|Gravity.LEFT;ep.bottomMargin=20;ep.leftMargin=20;f.addView(enc,ep);
   LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
   panel.setBackgroundColor(Color.parseColor("#16181d"));panel.setPadding(24,24,24,24);
   root.addView(panel,new LinearLayout.LayoutParams(0,-1,35));
   TextView title=new TextView(this);title.setText("ALJAMAL LIVE");title.setTextColor(Color.WHITE);
   title.setTextSize(20);panel.addView(title);
   Button srcBtn=new Button(this);srcBtn.setText("المصدر: USB capture");srcBtn.setTextSize(17);
-  srcBtn.setOnClickListener(v->say("الكاميرا غادي تزيد من بعد، دابا USB"));panel.addView(srcBtn);
+  srcBtn.setOnClickListener(v->say("الكاميرا غادي تزيد من بعد، دابا USB"));panel.addView(srcBtn,new LinearLayout.LayoutParams(-1,110));
   Button muteBtn=new Button(this);muteBtn.setText("🔊 الصوت خدام");muteBtn.setTextSize(17);
   muteBtn.setOnClickListener(v->{muted=!muted;
-   try{stream.getClass().getMethod(muted?"muteAudio":"unMuteAudio").invoke(stream);}catch(Throwable e){}
-   muteBtn.setText(muted?"🔇 الصوت مكتوم":"🔊 الصوت خدام");});panel.addView(muteBtn);
+   if(muted)mic.mute();else mic.unMute();
+   muteBtn.setText(muted?"🔇 الصوت مكتوم":"🔊 الصوت خدام");});panel.addView(muteBtn,new LinearLayout.LayoutParams(-1,110));
   Button qBtn=new Button(this);qBtn.setText("الجودة: 1080p");qBtn.setTextSize(17);
   qBtn.setOnClickListener(v->{if(qw==1920){qw=1280;qh=720;qBtn.setText("الجودة: 720p");}
-   else{qw=1920;qh=1080;qBtn.setText("الجودة: 1080p");}});panel.addView(qBtn);
+   else{qw=1920;qh=1080;qBtn.setText("الجودة: 1080p");}});panel.addView(qBtn,new LinearLayout.LayoutParams(-1,110));
   TextView proto=new TextView(this);proto.setText("RTMP / SRT / WHIP\n"+url);
   proto.setTextColor(Color.LTGRAY);proto.setTextSize(13);panel.addView(proto);
+  TextView volT=new TextView(this);volT.setText("مستوى الصوت");volT.setTextColor(Color.WHITE);
+  volT.setTextSize(16);panel.addView(volT);
+  SeekBar vol=new SeekBar(this);vol.setMax(100);vol.setProgress(100);
+  vol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+   public void onProgressChanged(SeekBar b,int v,boolean u){mic.setMicrophoneVolume(v/100f);}
+   public void onStartTrackingTouch(SeekBar b){} public void onStopTrackingTouch(SeekBar b){}});
+  panel.addView(vol,new LinearLayout.LayoutParams(-1,90));
   View sp=new View(this);panel.addView(sp,new LinearLayout.LayoutParams(-1,0,1));
   btn=new Button(this);btn.setText("🔴 بدا البث");btn.setTextSize(22);
   btn.setPadding(30,40,30,40);btn.setBackgroundColor(Color.parseColor("#e50914"));btn.setTextColor(Color.WHITE);
   panel.addView(btn,new LinearLayout.LayoutParams(-1,-2));
-  stream=new GenericStream(this,this,src,new MicrophoneSource());
+  mic=new MicrophoneSource();stream=new GenericStream(this,this,src,mic);
   btn.setOnClickListener(v->{
    if(stream.isStreaming()){stream.stopStream();btn.setText("🔴 بدا البث");say("وقف البث");}
    else if(!camOpen)say("الـ capture باقي ما تفتحش");
    else try{
     stream.prepareVideo(qw,qh,30,qw>1280?6000000:3000000);stream.prepareAudio(128000,true,44100);
-    if(!stream.isOnPreview())stream.startPreview(enc);
+    stream.getGlInterface().setAutoHandleOrientation(false);
+    stream.getGlInterface().setAspectRatioMode(com.pedro.encoder.utils.gl.AspectRatioMode.Fill);
+    stream.getGlInterface().setForceRender(true,30);
+    if(!stream.isOnPreview()){dummy=new SurfaceTexture(0);dummy.setDefaultBufferSize(qw,qh);
+     stream.startPreview(dummy,qw,qh);}
     stream.startStream(url);btn.setText("⏹ وقف البث");say("كنتصل...");
    }catch(Throwable e){say("غلط: "+e.getMessage());}
   });
