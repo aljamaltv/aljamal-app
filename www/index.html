@@ -209,6 +209,12 @@ body.live .guestname{bottom:84px!important;right:22px!important}
 body.live .app{display:flex!important;align-items:center!important;justify-content:center!important;height:calc(100dvh - 84px)!important}
 body.live .stage{aspect-ratio:16/9!important;height:auto!important;width:min(calc(100vw - 24px),calc((100dvh - 110px)*16/9))!important;margin:0 auto!important}
 body.live video{object-fit:contain!important;width:100%!important;height:100%!important}
+
+/*livemode19*/
+video{object-fit:contain!important}
+@media (orientation:landscape){
+ body:not(.live) .stage{aspect-ratio:16/9!important;height:auto!important;width:min(calc(100vw - 380px),calc((100dvh - 24px)*16/9))!important;margin:10px!important}
+}
 </style></head><body>
 <main class="app">
 <section class="stage">
