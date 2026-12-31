@@ -13,12 +13,13 @@ import com.pedro.encoder.input.sources.video.VideoSource;
 import com.pedro.library.generic.GenericStream;
 public class UvcRtmpActivity extends MultiCameraActivity implements ICameraStateCallBack,ConnectChecker{
  AspectRatioTextureView view;TextureView enc;MicrophoneSource mic;TextView status;Button btn;String url;
- MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;
+ MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;volatile long frames;
  VideoSource src=new VideoSource(){
   boolean run;
   protected boolean create(int w,int h,int f,int r){return true;}
   public void start(SurfaceTexture st){run=true;st.setDefaultBufferSize(qw,qh);
-   if(cam!=null)cam.startRenderCodec(new Surface(st),qw,qh);}
+   st.setOnFrameAvailableListener(t->frames++);
+     if(cam!=null)cam.startRenderCodec(new Surface(st),qw,qh);}
   public void stop(){run=false;if(cam!=null)cam.stopRenderCodec();}
   public void release(){stop();}
   public boolean isRunning(){return run;}
@@ -120,6 +121,6 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
  public void onAuthError(){say("غلط في الكود / stream key");}
  public void onAuthSuccess(){say("الكود تقبل");}
  public void onNewBitrate(long br){long e=startT>0?(System.currentTimeMillis()-startT)/1000:0;
-   say(String.format("🔴 %02d:%02d:%02d   %.2f Mbps",e/3600,e/60%60,e%60,br/1000000.0));}
+   say(String.format("🔴 %02d:%02d:%02d  %.2f Mbps  frames=%d",e/3600,e/60%60,e%60,br/1000000.0,frames));}
  protected void onDestroy(){try{if(stream.isStreaming())stream.stopStream();stream.release();}catch(Throwable e){}super.onDestroy();}
 }
