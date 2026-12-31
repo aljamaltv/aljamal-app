@@ -34,7 +34,7 @@ public class RtmpActivity extends Activity implements ConnectChecker{
       }catch(Throwable e){err=e.getMessage();}
      }
      say("غلط في الكاميرا: "+err);
-    }catch(Throwable e){say("غلط في الكاميرا: "+e.getMessage());} }
+    }
    public void surfaceChanged(SurfaceHolder h,int f,int w,int hh){}
    public void surfaceDestroyed(SurfaceHolder h){ if(stream.isOnPreview())stream.stopPreview(); }
   });
