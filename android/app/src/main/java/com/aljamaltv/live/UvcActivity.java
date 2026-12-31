@@ -22,7 +22,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
     AspectRatioTextureView view; TextView status,stats; long lastBytes,lastT; Button liveBtn;
     String name=""; boolean live,feed=false, camOpen=false; int fc=0; java.util.concurrent.atomic.AtomicBoolean convBusy=new java.util.concurrent.atomic.AtomicBoolean(); java.util.concurrent.ExecutorService convEx=java.util.concurrent.Executors.newSingleThreadExecutor();
     PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
-    EglBase egl;
+    EglBase egl; MultiCameraClient.ICamera cam; SurfaceTextureHelper helper;
     protected View getRootView(LayoutInflater i){
         setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); egl=EglBase.create(); name=getIntent().getStringExtra("name"); if(name==null)name="";
         FrameLayout f=new FrameLayout(this); f.setBackgroundColor(Color.BLACK);
@@ -62,8 +62,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
     protected void onCameraDetached(MultiCameraClient.ICamera c){say("تفصل الـ capture");camOpen=false;}
     protected void onCameraConnected(MultiCameraClient.ICamera c){
         say("كنفتح الكاميرا...");
-        c.setCameraStateCallBack(this);
-        c.addPreviewDataCallBack(this);
+        cam=c; c.setCameraStateCallBack(this);
         c.openCamera(view,new CameraRequest.Builder()
             .setPreviewWidth(1920).setPreviewHeight(1080).create());
     }
@@ -113,6 +112,9 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     .createPeerConnectionFactory();
                 say("2 factory واجد");vsrc=factory.createVideoSource(false);
                 obs=vsrc.getCapturerObserver(); obs.onCapturerStarted(true); vsrc.adaptOutputFormat(1920,1080,30);
+                helper=SurfaceTextureHelper.create("uvc",egl.getEglBaseContext());
+                helper.setTextureSize(1920,1080); helper.startListening(obs);
+                if(cam!=null)cam.startRenderCodec(new Surface(helper.getSurfaceTexture()),1920,1080);
                 VideoTrack vt=factory.createVideoTrack("v",vsrc);
                 AudioSource asrc=factory.createAudioSource(new MediaConstraints());
                 AudioTrack at=factory.createAudioTrack("a",asrc);
@@ -172,6 +174,8 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
     }
     void stopLive(){
         live=false; feed=false; obs=null;
+        if(cam!=null)cam.stopRenderCodec();
+        if(helper!=null){helper.stopListening();helper.dispose();helper=null;}
         runOnUiThread(()->liveBtn.setText("🔴 بدء البث"));
         if(pc!=null){pc.close();pc=null;}
         say("تحبس البث");

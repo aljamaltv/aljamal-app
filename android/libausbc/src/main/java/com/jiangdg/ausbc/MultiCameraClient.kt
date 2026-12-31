@@ -813,6 +813,8 @@ class MultiCameraClient(ctx: Context, callback: IDeviceConnectCallBack?) {
          * Add preview data call back
          * @param callBack preview data call back
          */
+        fun startRenderCodec(surface: Surface, w: Int, h: Int) { mRenderManager?.startRenderCodec(surface, w, h) }
+        fun stopRenderCodec() { mRenderManager?.stopRenderCodec() }
         fun addPreviewDataCallBack(callBack: IPreviewDataCallBack) {
             if (mPreviewDataCbList.contains(callBack)) {
                 return
