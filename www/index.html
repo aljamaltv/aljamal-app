@@ -253,6 +253,10 @@ body.live #stopBtn{display:flex!important;position:static!important;visibility:v
 /*livemode26*/
 body.live .tools{direction:ltr!important}
 body.live #stopBtn{order:99!important}
+
+/*livemode27*/
+.tools button.off{color:#ff3b30!important;background:rgba(255,59,48,.18)!important;position:relative!important}
+.tools button.off::after{content:'';position:absolute;left:6px;right:6px;top:50%;height:2px;background:#ff3b30;transform:rotate(-35deg);border-radius:2px}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -538,5 +542,17 @@ setInterval(()=>{
  const t=document.querySelector('.tools'),sb=document.getElementById('stopBtn');
  if(t&&sb&&sb.parentElement!==t)t.appendChild(sb);
 },500);
+</script>
+
+<script>
+/*offstate*/
+setInterval(()=>{
+ const v=document.querySelector('.stage video')||document.querySelector('video');
+ const b=document.querySelectorAll('.tools button');
+ if(!v||!v.srcObject||b.length<2)return;
+ const a=v.srcObject.getAudioTracks()[0],c=v.srcObject.getVideoTracks()[0];
+ if(a)b[0].classList.toggle('off',!a.enabled);
+ if(c)b[1].classList.toggle('off',!c.enabled);
+},300);
 </script>
 </body></html>
