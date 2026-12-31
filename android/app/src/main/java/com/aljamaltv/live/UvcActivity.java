@@ -75,7 +75,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     u.put(r*buf.getStrideU()+col,data[base+col*2+1]);
                 }
             }
-            VideoFrame frame=new VideoFrame(buf,0,System.nanoTime());
+            VideoFrame frame=new VideoFrame(buf,0,android.os.SystemClock.elapsedRealtimeNanos());
             obs.onFrameCaptured(frame);
             frame.release();
         }catch(Throwable e){}
@@ -94,7 +94,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     .setVideoDecoderFactory(new SoftwareVideoDecoderFactory())
                     .createPeerConnectionFactory();
                 say("2 factory واجد");vsrc=factory.createVideoSource(false);
-                obs=vsrc.getCapturerObserver();
+                obs=vsrc.getCapturerObserver(); obs.onCapturerStarted(true); vsrc.adaptOutputFormat(1280,720,30);
                 VideoTrack vt=factory.createVideoTrack("v",vsrc);
                 AudioSource asrc=factory.createAudioSource(new MediaConstraints());
                 AudioTrack at=factory.createAudioTrack("a",asrc);
@@ -132,7 +132,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     public void onSetFailure(String e){}
                 },new MediaConstraints());
                 say("4 كنصايب offer");offered.await(10,TimeUnit.SECONDS);
-                gathered.await(3,TimeUnit.SECONDS);
+                say("4d كنتسنى ICE"); gathered.await(3,TimeUnit.SECONDS); say("4e ICE سالا");
                 String sdp=pc.getLocalDescription().description;
                 say("5 كنصيفط للسيرفر");HttpURLConnection conn=(HttpURLConnection)new URL("https://tv.aljamaltv.com/"+name+"/whip").openConnection();
                 conn.setRequestMethod("POST"); conn.setDoOutput(true);
