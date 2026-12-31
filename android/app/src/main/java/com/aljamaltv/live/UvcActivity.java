@@ -65,7 +65,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         if(++fc%90==0)say("frame "+fc+" "+fmt+" "+w+"x"+h+" feed="+feed);
         if(!feed||obs==null||data==null||fmt!=DataFormat.RGBA||data.length<w*h*4)return;
         if(!convBusy.compareAndSet(false,true))return;
-        final byte[] d=data.clone(); data=d;
+        final byte[] d=data.clone();
         convEx.execute(()->{ try{
             int W=w&~1,H=h&~1;
             JavaI420Buffer buf=JavaI420Buffer.allocate(W,H);
@@ -73,7 +73,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
             for(int r=0;r<H;r++){
                 int row=r*w*4, yr=r*buf.getStrideY();
                 for(int c=0;c<W;c++){
-                    int i=row+c*4, R=data[i]&255,G=data[i+1]&255,B=data[i+2]&255;
+                    int i=row+c*4, R=d[i]&255,G=d[i+1]&255,B=d[i+2]&255;
                     Y.put(yr+c,(byte)((66*R+129*G+25*B+128>>8)+16));
                     if((r&1)==0&&(c&1)==0){
                         int u=(-38*R-74*G+112*B+128>>8)+128;
