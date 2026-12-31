@@ -29,7 +29,7 @@ public class UvcRtmpActivity extends Activity implements ConnectChecker{
   url=getIntent().getStringExtra("url");
   url=getSharedPreferences("live",0).getString("url",url);
   LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.HORIZONTAL);
-  root.setBackgroundColor(Color.BLACK);root.setPadding(30,16,150,16);
+  root.setBackgroundColor(Color.BLACK);root.setPadding(16,12,16,12);
   FrameLayout f=new FrameLayout(this);
   root.addView(f,new LinearLayout.LayoutParams(0,-1,65));
   enc=new TextureView(this);f.addView(enc,new FrameLayout.LayoutParams(-1,-1));
@@ -51,22 +51,22 @@ public class UvcRtmpActivity extends Activity implements ConnectChecker{
   srcBtn.setOnClickListener(v->say("الكاميرا غادي تزيد من بعد، دابا USB"));{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
    g.setColor(Color.parseColor("#262a33"));g.setCornerRadius(24);
    srcBtn.setBackground(g);srcBtn.setTextColor(Color.WHITE);}
-  LinearLayout.LayoutParams srcBtnLp=new LinearLayout.LayoutParams(-1,110);srcBtnLp.bottomMargin=18;
+  LinearLayout.LayoutParams srcBtnLp=new LinearLayout.LayoutParams(-1,84);srcBtnLp.bottomMargin=18;
   panel.addView(srcBtn,srcBtnLp);
   Button muteBtn=new Button(this);muteBtn.setText("🔊 Sound On");muteBtn.setTextSize(17);
   muteBtn.setOnClickListener(v->{muted=!muted;
-   if(muted)mic.mute();else mic.unMute();
+   if(mic!=null){if(muted)mic.mute();else mic.unMute();}
    muteBtn.setText(muted?"🔇 الصوت مكتوم":"🔊 Sound On");});{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
    g.setColor(Color.parseColor("#262a33"));g.setCornerRadius(24);
    muteBtn.setBackground(g);muteBtn.setTextColor(Color.WHITE);}
-  LinearLayout.LayoutParams muteBtnLp=new LinearLayout.LayoutParams(-1,110);muteBtnLp.bottomMargin=18;
+  LinearLayout.LayoutParams muteBtnLp=new LinearLayout.LayoutParams(-1,84);muteBtnLp.bottomMargin=18;
   panel.addView(muteBtn,muteBtnLp);
   Button qBtn=new Button(this);qBtn.setText("Quality 1080p");qBtn.setTextSize(17);
   qBtn.setOnClickListener(v->{if(qw==1920){qw=1280;qh=720;qBtn.setText("Quality 720p");}
    else{qw=1920;qh=1080;qBtn.setText("Quality 1080p");}});{android.graphics.drawable.GradientDrawable g=new android.graphics.drawable.GradientDrawable();
    g.setColor(Color.parseColor("#262a33"));g.setCornerRadius(24);
    qBtn.setBackground(g);qBtn.setTextColor(Color.WHITE);}
-  LinearLayout.LayoutParams qBtnLp=new LinearLayout.LayoutParams(-1,110);qBtnLp.bottomMargin=18;
+  LinearLayout.LayoutParams qBtnLp=new LinearLayout.LayoutParams(-1,84);qBtnLp.bottomMargin=18;
   panel.addView(qBtn,qBtnLp);
   TextView proto=new TextView(this);proto.setText("RTMP / SRT / WHIP\n"+url);
   proto.setTextColor(Color.LTGRAY);proto.setTextSize(13);panel.addView(proto);
@@ -81,7 +81,7 @@ public class UvcRtmpActivity extends Activity implements ConnectChecker{
   volT.setTextSize(16);panel.addView(volT);
   SeekBar vol=new SeekBar(this);vol.setMax(100);vol.setProgress(100);
   vol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-   public void onProgressChanged(SeekBar b,int v,boolean u){mic.setMicrophoneVolume(v/100f);}
+   public void onProgressChanged(SeekBar b,int v,boolean u){if(mic!=null)mic.setMicrophoneVolume(v/100f);}
    public void onStartTrackingTouch(SeekBar b){} public void onStopTrackingTouch(SeekBar b){}});
   panel.addView(vol,new LinearLayout.LayoutParams(-1,90));
   View sp=new View(this);panel.addView(sp,new LinearLayout.LayoutParams(-1,0,1));
@@ -126,5 +126,5 @@ public class UvcRtmpActivity extends Activity implements ConnectChecker{
  public void onAuthSuccess(){say("الكود تقبل");}
  public void onNewBitrate(long br){long e=startT>0?(System.currentTimeMillis()-startT)/1000:0;
    say(String.format("🔴 %02d:%02d:%02d  %.2f Mbps  frames=%d",e/3600,e/60%60,e%60,br/1000000.0,frames));}
- protected void onDestroy(){try{if(stream.isStreaming())stream.stopStream();stream.release();}catch(Throwable e){}super.onDestroy();}
+ protected void onDestroy(){try{if(stream!=null&&stream.isStreaming())stream.stopStream();stream.release();}catch(Throwable e){}super.onDestroy();}
 }
