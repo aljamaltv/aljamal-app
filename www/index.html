@@ -131,7 +131,7 @@ video{object-fit:contain;background:#000}
 <button onclick="alert('سمح للكاميرا والميكروفون، ومن بعد اضغط بدء البث')">؟ مساعدة</button></div>
 </aside></main>
 <script>
-let name=localStorage.getItem('channel')||'tvu';const BASE='https://tv.aljamaltv.com';
+let name=localStorage.getItem('channel')||'';const BASE='https://tv.aljamaltv.com';
 let pc,stream,live=false,ctx,gctx,gint,seconds=0,timerId;
 const $=id=>document.getElementById(id);
 $('shownName').textContent=name.toUpperCase();
@@ -233,12 +233,12 @@ setInterval(async()=>{if(!pc||!live)return;const stats=await pc.getStats();let b
 </div></div>
 <script>
 const ch=document.getElementById('chName');
-ch.value=localStorage.getItem('channel')||'';
+ch.value='';
 function cleanCh(){return ch.value.trim().toLowerCase().replace(/[^a-z0-9-_]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');}
 function updCh(){const n=cleanCh();document.getElementById('chPrev').textContent=n?BASE+'/'+n:'';return n;}
 ch.oninput=updCh;updCh();
 document.getElementById('chLive').onclick=()=>{const n=updCh();if(!n)return alert('كتب السمية أولا');
-name=n;localStorage.setItem('channel',n);document.getElementById('shownName').textContent=n.toUpperCase();
+name=n;document.getElementById('shownName').textContent=n.toUpperCase();
 document.getElementById('home').style.display='none';window.startPreview();};
 document.getElementById('chWatch').onclick=()=>{const n=updCh();if(n)location.href=BASE+'/'+n;};
 document.getElementById('chCopy').onclick=async()=>{const n=updCh();if(n){await navigator.clipboard.writeText(BASE+'/'+n);alert('تنسخ الرابط');}};
