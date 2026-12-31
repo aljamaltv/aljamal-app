@@ -368,4 +368,25 @@ const tag=()=>{const g=[...document.querySelectorAll('div,span')].filter(e=>e.te
 if(g&&!g.classList.contains('guestname')){g.classList.add('guestname');document.body.appendChild(g);}};
 tag();new MutationObserver(tag).observe(document.body,{childList:true,subtree:true,characterData:true});
 </script>
+
+<script>
+/*audioboost*/
+const gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+navigator.mediaDevices.getUserMedia=async c=>{
+ const s=await gum(c);
+ if(c.audio&&s.getAudioTracks().length){
+  try{
+   const ctx=new (window.AudioContext||window.webkitAudioContext)();
+   await ctx.resume();
+   const src=ctx.createMediaStreamSource(new MediaStream([s.getAudioTracks()[0]]));
+   const g=ctx.createGain();g.gain.value=1.6;
+   const dst=ctx.createMediaStreamDestination();
+   src.connect(g);g.connect(dst);
+   s.removeTrack(s.getAudioTracks()[0]);
+   s.addTrack(dst.stream.getAudioTracks()[0]);
+  }catch(e){}
+ }
+ return s;
+};
+</script>
 </body></html>
