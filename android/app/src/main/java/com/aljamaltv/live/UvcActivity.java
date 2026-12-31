@@ -61,7 +61,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         camOpen=(s==State.OPENED);
         say(camOpen?"✅ الكاميرا خدامة - "+name:s+" "+(m==null?"":m));}
     public void onPreviewData(byte[] data,int w,int h,DataFormat fmt){
-        if(!live||obs==null||data==null||fmt!=DataFormat.NV21)return;
+        if(!live||obs==null||data==null||fmt!=DataFormat.NV21||data.length<w*h*3/2)return;
         try{
             JavaI420Buffer buf=JavaI420Buffer.allocate(w,h);
             ByteBuffer y=buf.getDataY(),u=buf.getDataU(),v=buf.getDataV();
@@ -77,7 +77,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
             VideoFrame frame=new VideoFrame(buf,0,System.nanoTime());
             obs.onFrameCaptured(frame);
             frame.release();
-        }catch(Exception e){}
+        }catch(Throwable e){}
     }
     void startLive(){
         if(name.isEmpty()){say("ما كايناش سمية القناة");return;}
@@ -85,13 +85,13 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         live=true; liveBtn.setText("⏹ حبس البث"); say("كنتصل بالسيرفر...");
         new Thread(()->{
             try{
-                PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(this).createInitializationOptions());
+                say("1 كنبدا WebRTC");PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(this).createInitializationOptions());
                 egl=EglBase.create();
                 factory=PeerConnectionFactory.builder()
-                    .setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(),true,true))
-                    .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext()))
+                    .setVideoEncoderFactory(new SoftwareVideoEncoderFactory())
+                    .setVideoDecoderFactory(new SoftwareVideoDecoderFactory())
                     .createPeerConnectionFactory();
-                vsrc=factory.createVideoSource(false);
+                say("2 factory واجد");vsrc=factory.createVideoSource(false);
                 obs=vsrc.getCapturerObserver();
                 VideoTrack vt=factory.createVideoTrack("v",vsrc);
                 AudioSource asrc=factory.createAudioSource(new MediaConstraints());
@@ -112,7 +112,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     public void onRenegotiationNeeded(){}
                     public void onAddTrack(RtpReceiver r,MediaStream[] s){}
                 });
-                RtpSender sender=pc.addTrack(vt,Arrays.asList("s"));
+                say("3 pc واجد");RtpSender sender=pc.addTrack(vt,Arrays.asList("s"));
                 pc.addTrack(at,Arrays.asList("s"));
                 RtpParameters p=sender.getParameters();
                 if(!p.encodings.isEmpty()){p.encodings.get(0).maxBitrateBps=6000000; sender.setParameters(p);}
@@ -129,10 +129,10 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     public void onCreateFailure(String e){say("Offer: "+e);offered.countDown();}
                     public void onSetFailure(String e){}
                 },new MediaConstraints());
-                offered.await(10,TimeUnit.SECONDS);
+                say("4 كنصايب offer");offered.await(10,TimeUnit.SECONDS);
                 gathered.await(3,TimeUnit.SECONDS);
                 String sdp=pc.getLocalDescription().description;
-                HttpURLConnection conn=(HttpURLConnection)new URL("https://tv.aljamaltv.com/"+name+"/whip").openConnection();
+                say("5 كنصيفط للسيرفر");HttpURLConnection conn=(HttpURLConnection)new URL("https://tv.aljamaltv.com/"+name+"/whip").openConnection();
                 conn.setRequestMethod("POST"); conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type","application/sdp");
                 conn.getOutputStream().write(sdp.getBytes("UTF-8"));
@@ -147,7 +147,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     public void onCreateFailure(String e){}
                     public void onSetFailure(String e){say("Answer: "+e);}
                 },new SessionDescription(SessionDescription.Type.ANSWER,sb.toString()));
-            }catch(Exception e){say("خطأ: "+e.getMessage());}
+            }catch(Throwable e){say("خطأ: "+e);}
         }).start();
     }
     void stopLive(){
