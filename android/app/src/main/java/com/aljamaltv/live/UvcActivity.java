@@ -113,7 +113,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 say("2 factory واجد");vsrc=factory.createVideoSource(false);
                 obs=vsrc.getCapturerObserver(); obs.onCapturerStarted(true); vsrc.adaptOutputFormat(1920,1080,30);
                 helper=SurfaceTextureHelper.create("uvc",egl.getEglBaseContext());
-                helper.setTextureSize(1920,1080); helper.startListening(obs);
+                helper.setTextureSize(1920,1080); helper.startListening(frame->obs.onFrameCaptured(frame));
                 if(cam!=null)cam.startRenderCodec(new Surface(helper.getSurfaceTexture()),1920,1080);
                 VideoTrack vt=factory.createVideoTrack("v",vsrc);
                 AudioSource asrc=factory.createAudioSource(new MediaConstraints());
