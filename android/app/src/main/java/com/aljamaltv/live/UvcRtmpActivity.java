@@ -13,7 +13,7 @@ import com.pedro.encoder.input.sources.video.VideoSource;
 import com.pedro.library.generic.GenericStream;
 public class UvcRtmpActivity extends MultiCameraActivity implements ICameraStateCallBack,ConnectChecker{
  AspectRatioTextureView view;TextView status;Button btn;String url;
- MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;
+ MultiCameraClient.ICamera cam;boolean camOpen;GenericStream stream;long startT;
  VideoSource src=new VideoSource(){
   boolean run;
   protected boolean create(int w,int h,int f,int r){return true;}
@@ -60,11 +60,12 @@ public class UvcRtmpActivity extends MultiCameraActivity implements ICameraState
  public void onCameraState(MultiCameraClient.ICamera c,State s,String m){
   camOpen=(s==State.OPENED);say(camOpen?"✅ الـ capture خدام، ضغط بدا البث":s+" "+(m==null?"":m));}
  public void onConnectionStarted(String u){say("كنتصل...");}
- public void onConnectionSuccess(){say("🔴 في المباشر");}
+ public void onConnectionSuccess(){startT=System.currentTimeMillis();say("🔴 في المباشر");}
  public void onConnectionFailed(String r){say("فشل الاتصال: "+r);runOnUiThread(()->btn.setText("🔴 بدا البث"));}
  public void onDisconnect(){say("تقطع الاتصال");}
  public void onAuthError(){say("غلط في الكود / stream key");}
  public void onAuthSuccess(){say("الكود تقبل");}
- public void onNewBitrate(long br){say(String.format("🔴 في المباشر - %.2f Mbps",br/1000000.0));}
+ public void onNewBitrate(long br){long e=startT>0?(System.currentTimeMillis()-startT)/1000:0;
+   say(String.format("🔴 %02d:%02d:%02d   %.2f Mbps",e/3600,e/60%60,e%60,br/1000000.0));}
  protected void onDestroy(){try{if(stream.isStreaming())stream.stopStream();stream.release();}catch(Throwable e){}super.onDestroy();}
 }
