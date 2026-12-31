@@ -115,7 +115,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                     public void onAddTrack(RtpReceiver r,MediaStream[] s){}
                 });
                 say("3 pc واجد");RtpSender sender=pc.addTrack(vt,Arrays.asList("s"));
-                //pc.addTrack(at,Arrays.asList("s"));
+                pc.addTrack(at,Arrays.asList("s"));
                 RtpParameters p=sender.getParameters();
                 if(!p.encodings.isEmpty()){p.encodings.get(0).maxBitrateBps=6000000; sender.setParameters(p);}
                 CountDownLatch offered=new CountDownLatch(1);
