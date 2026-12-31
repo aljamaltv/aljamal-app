@@ -78,21 +78,21 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         final byte[] d=data.clone();
         convEx.execute(()->{ try{
             int W=w&~1,H=h&~1;
-            JavaI420Buffer buf=JavaI420Buffer.allocate(W,H);
-            ByteBuffer Y=buf.getDataY(),U=buf.getDataU(),V=buf.getDataV();
+            byte[] ya=new byte[W*H],ua=new byte[W*H/4],va=new byte[W*H/4];
             for(int r=0;r<H;r++){
-                int row=r*w*4, yr=r*buf.getStrideY();
+                int row=r*w*4, yr=r*W;
                 for(int c=0;c<W;c++){
-                    int i=row+c*4, R=d[i]&255,G=d[i+1]&255,B=d[i+2]&255;
-                    Y.put(yr+c,(byte)((66*R+129*G+25*B+128>>8)+16));
+                    int i=row+(c<<2), R=d[i]&255,G=d[i+1]&255,B=d[i+2]&255;
+                    ya[yr+c]=(byte)(((66*R+129*G+25*B+128)>>8)+16);
                     if((r&1)==0&&(c&1)==0){
-                        int u=(-38*R-74*G+112*B+128>>8)+128;
-                        int v=(112*R-94*G-18*B+128>>8)+128;
-                        U.put((r/2)*buf.getStrideU()+c/2,(byte)u);
-                        V.put((r/2)*buf.getStrideV()+c/2,(byte)v);
+                        int j=(r>>1)*(W>>1)+(c>>1);
+                        ua[j]=(byte)(((-38*R-74*G+112*B+128)>>8)+128);
+                        va[j]=(byte)(((112*R-94*G-18*B+128)>>8)+128);
                     }
                 }
             }
+            JavaI420Buffer buf=JavaI420Buffer.allocate(W,H);
+            buf.getDataY().put(ya); buf.getDataU().put(ua); buf.getDataV().put(va);
             VideoFrame frame=new VideoFrame(buf,0,android.os.SystemClock.elapsedRealtimeNanos());
             obs.onFrameCaptured(frame);
             frame.release();
@@ -135,7 +135,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 say("3 pc واجد");RtpSender sender=pc.addTrack(vt,Arrays.asList("s"));
                 pc.addTrack(at,Arrays.asList("s"));
                 RtpParameters p=sender.getParameters();
-                if(!p.encodings.isEmpty()){p.encodings.get(0).maxBitrateBps=6000000; sender.setParameters(p);}
+                if(!p.encodings.isEmpty()){p.encodings.get(0).maxBitrateBps=8000000; p.encodings.get(0).minBitrateBps=3000000; p.encodings.get(0).scaleResolutionDownBy=1.0; p.encodings.get(0).maxFramerate=30; sender.setParameters(p);}
                 CountDownLatch offered=new CountDownLatch(1);
                 final SessionDescription[] offer=new SessionDescription[1];
                 pc.createOffer(new SdpObserver(){
