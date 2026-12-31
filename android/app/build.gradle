@@ -8,6 +8,11 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
+    packaging {
+        jniLibs {
+            pickFirsts += ['**/libUVCCamera.so','**/libusb100.so','**/libuvc.so','**/libjpeg-turbo1500.so']
+        }
+    }
     namespace = "com.aljamaltv.live"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
