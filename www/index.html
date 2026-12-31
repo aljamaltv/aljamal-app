@@ -105,13 +105,11 @@ video{object-fit:contain;background:#000}
 <video id="v" autoplay muted playsinline autopictureinpicture></video>
 <div class="top"><div class="logo">AL<span>JAMAL</span> TV</div>
 <div><span id="badge">جاهز</span> <b id="timer">00:00:00</b></div></div>
-<div class="stats"><span>👁 <b id="viewers2">0</b></span><span id="up2">0 Mbps</span><span id="fps2">0 fps</span></div><div class="nameplate"><b id="shownName">ضيف البث</b><small>ضيف مباشر</small></div>
+<div class="stats"><span id="up2">0 Mbps</span></div><div class="nameplate"><b id="shownName">ضيف البث</b><small>ضيف مباشر</small></div>
 <div class="audiometer"><span>🎤</span><div id="meter2"><div id="level2"></div></div></div><button id="stopBtn">⏹ حبس البث</button><div class="tools"><button id="pip">⧉</button><button id="flip">🔄</button><button id="mute">🎙️</button></div>
 </section>
 <aside class="panel">
 <h1>بث الضيف</h1><div class="sub">استعد للانضمام إلى البث المباشر</div>
-<div class="row"><label>الاسم</label><input id="guestName" placeholder="اسم الضيف"></div>
-<div class="row"><label>المشاهدون</label><b><span id="viewers">0</span> 👁</b></div>
 <div class="row"><label>حالة البث</label><span class="green" id="state">مستقر ●</span></div>
 <div class="row"><label>جودة الفيديو</label><select id="res">
 <option value="1920x1080" selected>1920x1080</option>
@@ -122,7 +120,6 @@ video{object-fit:contain;background:#000}
 <div class="row"><label>الميكروفون</label><select id="mic"></select></div>
 <div class="row"><label>مستوى الصوت</label><div id="meter"><div id="level"></div></div></div>
 <div class="row"><label>سرعة الرفع</label><b id="up">0 Mbps</b></div>
-<div class="row"><label>معدل الإطارات</label><b id="fps">0 fps</b></div>
 <div class="row"><label>الدقة</label><b id="dims">-</b></div>
 <div class="row"><label>حالة الاتصال</label><span class="green" id="conn">جاهز</span></div>
 <button id="btn">🔴 بدء البث المباشر</button>
@@ -135,13 +132,12 @@ let name='';const BASE='https://tv.aljamaltv.com';
 let pc,stream,live=false,ctx,gctx,gint,seconds=0,timerId;
 const $=id=>document.getElementById(id);
 $('shownName').textContent=name.toUpperCase();
-$('guestName').oninput=e=>$('shownName').textContent=e.target.value||name.toUpperCase();
 async function preview(){
  const cam=$('cam').value,[W,H]=$('res').value.split('x').map(Number),mic=$('mic').value;
- const ns=await navigator.mediaDevices.getUserMedia({
-  video:cam?{deviceId:{exact:cam},width:{ideal:W},height:{ideal:H},aspectRatio:{ideal:W/H},frameRate:30}:{width:{ideal:W},height:{ideal:H},aspectRatio:{ideal:W/H},frameRate:30},
-  audio:mic?{deviceId:{exact:mic},echoCancellation:false,noiseSuppression:false,autoGainControl:true}
-           :{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+ const aud=mic?{deviceId:{exact:mic},echoCancellation:false,noiseSuppression:false,autoGainControl:true}:{echoCancellation:false,noiseSuppression:false,autoGainControl:true};
+ const vid=m=>Object.assign(cam?{deviceId:{exact:cam}}:{},{width:m,height:m==1920?1080:H,frameRate:{ideal:30}});
+ let ns;try{ns=await navigator.mediaDevices.getUserMedia({video:{...vid(W),width:{exact:W},height:{exact:H}},audio:aud});}
+ catch(e){ns=await navigator.mediaDevices.getUserMedia({video:{...vid(W),width:{ideal:W},height:{ideal:H}},audio:aud});}
  if(gctx)gctx.close();gctx=new AudioContext();
  const src=gctx.createMediaStreamSource(ns),g=gctx.createGain();g.gain.value=2;
  const comp=gctx.createDynamicsCompressor(),dest=gctx.createMediaStreamDestination();
@@ -208,13 +204,10 @@ document.addEventListener('pointerdown',()=>{if(gctx)gctx.resume();if(ctx)ctx.re
 let rt;addEventListener('orientationchange',()=>{clearTimeout(rt);
  rt=setTimeout(()=>{if(stream)preview().catch(()=>{});},700);});
 window.startPreview=()=>preview().catch(e=>alert('ما قدرناش نفتحو الكاميرا: '+e.message));
-setInterval(async()=>{try{const r=await fetch(BASE+'/api/viewers/'+name),j=await r.json();
- $('viewers').textContent=j.readerCount||0;$('viewers2').textContent=j.readerCount||0;}catch(e){$('viewers').textContent=0;}},3000);
 let lastBytes=0,lastTime=0;
 setInterval(async()=>{if(!pc||!live)return;const stats=await pc.getStats();let bytes=0;
  stats.forEach(r=>{if(r.type==='outbound-rtp'){bytes+=r.bytesSent||0;
-  if(r.kind==='video'&&r.frameWidth){$('fps').textContent=(r.framesPerSecond||0)+' fps';$('fps2').textContent=(r.framesPerSecond||0)+' fps';
-   $('dims').textContent=r.frameWidth+'x'+r.frameHeight;}}});
+  if(r.kind==='video'&&r.frameWidth){$('dims').textContent=r.frameWidth+'x'+r.frameHeight;}}});
  const now=Date.now();
  if(lastTime){const mbps=(bytes-lastBytes)*8/((now-lastTime)/1000)/1e6;
   $('up').textContent=mbps.toFixed(1)+' Mbps';$('up2').textContent=mbps.toFixed(1)+' Mbps';
