@@ -10,7 +10,7 @@ import com.pedro.encoder.input.sources.video.VideoSource;
 import com.pedro.library.generic.GenericStream;
 public class UvcRtmpActivity extends Activity implements ConnectChecker{
  TextureView view;TextureView enc;MicrophoneSource mic;TextView status;Button btn;String url;
- CameraHelper helper;Surface encSurf;volatile long frames;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;volatile long frames;
+ CameraHelper helper;Surface encSurf;boolean camOpen;GenericStream stream;long startT;int qw=1920,qh=1080;boolean muted;volatile long frames;
  VideoSource src=new VideoSource(){
   boolean run;
   protected boolean create(int w,int h,int f,int r){return true;}
@@ -93,7 +93,7 @@ public class UvcRtmpActivity extends Activity implements ConnectChecker{
   helper=new CameraHelper();
   helper.setStateCallback(new ICameraHelper.StateCallback(){
    public void onAttach(UsbDevice d){say("تلقى: "+d.getProductName());helper.selectDevice(d);}
-   public void onDeviceOpen(UsbDevice d,boolean f){helper.openCamera(new Size(1920,1080));}
+   public void onDeviceOpen(UsbDevice d,boolean f){helper.openCamera(null);}
    public void onCameraOpen(UsbDevice d){camOpen=true;helper.startPreview();
     if(view.getSurfaceTexture()!=null)helper.addSurface(view.getSurfaceTexture(),false);
     say("✅ الـ capture خدام، ضغط START STREAM");}
@@ -101,7 +101,7 @@ public class UvcRtmpActivity extends Activity implements ConnectChecker{
    public void onDeviceClose(UsbDevice d){camOpen=false;}
    public void onDetach(UsbDevice d){camOpen=false;say("تفصل الـ capture");}
    public void onCancel(UsbDevice d){say("تلغى الإذن");}
-   public void onError(UsbDevice d,com.serenegiant.usb.CameraException e){say("غلط USB: "+e);}
+   public void onError(UsbDevice d,com.herohan.uvcapp.CameraException e){say("غلط USB: "+e);}
   });
   btn.setOnClickListener(v->{
    if(stream.isStreaming()){stream.stopStream();btn.setText("🔴 START STREAM");say("STOP STREAM");}
