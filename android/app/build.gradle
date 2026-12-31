@@ -39,7 +39,6 @@ dependencies {
     implementation project(':libausbc')
     implementation 'io.github.webrtc-sdk:android:125.6422.06.1'
     implementation 'com.github.pedroSG94.RootEncoder:library:2.8.2'
-    implementation 'com.github.pedroSG94.RootEncoder:extra-sources:2.8.2'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
