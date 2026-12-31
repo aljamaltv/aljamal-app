@@ -22,18 +22,18 @@ public class RtmpActivity extends Activity implements ConnectChecker{
   setContentView(root);
   stream=new GenericStream(this,this,new Camera2Source(this),new MicrophoneSource());
   sv.getHolder().addCallback(new SurfaceHolder.Callback(){
-   public void surfaceCreated(SurfaceHolder h){ if(!stream.isOnPreview())stream.startPreview(sv); }
+   public void surfaceCreated(SurfaceHolder h){ try{
+     stream.prepareVideo(1920,1080,30,6000000);stream.prepareAudio(128000,true,44100);
+     if(!stream.isOnPreview())stream.startPreview(sv);say("الكاميرا واجدة، ضغط بدا البث");
+    }catch(Throwable e){say("غلط في الكاميرا: "+e.getMessage());} }
    public void surfaceChanged(SurfaceHolder h,int f,int w,int hh){}
    public void surfaceDestroyed(SurfaceHolder h){ if(stream.isOnPreview())stream.stopPreview(); }
   });
   btn.setOnClickListener(v->{
    if(stream.isStreaming()){stream.stopStream();btn.setText("🔴 بدا البث");say("وقف البث");}
    else{
-    boolean ok=stream.prepareVideo(1920,1080,30,6000000)&&stream.prepareAudio(128000,true,44100);
-    if(!ok){say("الكاميرا ما قبلاتش 1920، كنحاول 1280");
-      ok=stream.prepareVideo(1280,720,30,4000000)&&stream.prepareAudio(128000,true,44100);}
-    if(ok){stream.startStream(url);btn.setText("⏹ وقف البث");say("كنتصل...");}
-    else say("ما قدرتش نوجد الكاميرا");
+    try{stream.startStream(url);btn.setText("⏹ وقف البث");say("كنتصل...");}
+    catch(Throwable e){say("غلط: "+e.getMessage());}
    }});
  }
  public void onConnectionStarted(String u){say("كنتصل بـ "+u);}
