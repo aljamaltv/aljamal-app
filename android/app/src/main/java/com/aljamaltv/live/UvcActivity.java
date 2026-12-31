@@ -7,12 +7,23 @@ import android.widget.*;
 import com.jiangdg.ausbc.MultiCameraClient;
 import com.jiangdg.ausbc.base.MultiCameraActivity;
 import com.jiangdg.ausbc.callback.ICameraStateCallBack;
+import com.jiangdg.ausbc.callback.IPreviewDataCallBack;
 import com.jiangdg.ausbc.camera.CameraUVC;
 import com.jiangdg.ausbc.camera.bean.CameraRequest;
 import com.jiangdg.ausbc.widget.AspectRatioTextureView;
-public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack {
-    AspectRatioTextureView view; TextView status;
+import org.webrtc.*;
+import java.io.*;
+import java.net.*;
+import java.nio.ByteBuffer;
+import java.util.*;
+import java.util.concurrent.*;
+public class UvcActivity extends MultiCameraActivity implements ICameraStateCallBack, IPreviewDataCallBack {
+    AspectRatioTextureView view; TextView status; Button liveBtn;
+    String name=""; boolean live=false, camOpen=false;
+    PeerConnectionFactory factory; PeerConnection pc; VideoSource vsrc; CapturerObserver obs;
+    EglBase egl;
     protected View getRootView(LayoutInflater i){
+        name=getIntent().getStringExtra("name"); if(name==null)name="";
         FrameLayout f=new FrameLayout(this); f.setBackgroundColor(Color.BLACK);
         view=new AspectRatioTextureView(this);
         f.addView(view,new FrameLayout.LayoutParams(-1,-1));
@@ -21,25 +32,129 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2);
         lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL; lp.topMargin=40;
         f.addView(status,lp);
-        Button back=new Button(this); back.setText("⬅ رجوع");
-        back.setOnClickListener(v->finish());
+        liveBtn=new Button(this); liveBtn.setText("🔴 بدء البث");
+        liveBtn.setTextSize(20); liveBtn.setBackgroundColor(Color.parseColor("#e50914")); liveBtn.setTextColor(Color.WHITE);
+        liveBtn.setOnClickListener(v->{ if(live) stopLive(); else startLive(); });
         FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-2,-2);
         bp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL; bp.bottomMargin=80;
-        f.addView(back,bp);
+        f.addView(liveBtn,bp);
+        Button back=new Button(this); back.setText("⬅ رجوع");
+        back.setOnClickListener(v->{stopLive();finish();});
+        FrameLayout.LayoutParams kp=new FrameLayout.LayoutParams(-2,-2);
+        kp.gravity=Gravity.BOTTOM|Gravity.START; kp.bottomMargin=80; kp.leftMargin=30;
+        f.addView(back,kp);
         return f;
     }
+    void say(String s){runOnUiThread(()->status.setText(s));}
     public MultiCameraClient.ICamera generateCamera(Context c,UsbDevice d){return new CameraUVC(c,d);}
-    protected void onCameraAttached(MultiCameraClient.ICamera c){
-        runOnUiThread(()->status.setText("تلقى: "+c.getUsbDevice().getProductName()));}
-    protected void onCameraDetached(MultiCameraClient.ICamera c){
-        runOnUiThread(()->status.setText("تفصل الـ capture"));}
+    protected void onCameraAttached(MultiCameraClient.ICamera c){say("تلقى: "+c.getUsbDevice().getProductName());}
+    protected void onCameraDetached(MultiCameraClient.ICamera c){say("تفصل الـ capture");camOpen=false;}
     protected void onCameraConnected(MultiCameraClient.ICamera c){
-        runOnUiThread(()->status.setText("كنفتح الكاميرا..."));
+        say("كنفتح الكاميرا...");
         c.setCameraStateCallBack(this);
+        c.addPreviewDataCallBack(this);
         c.openCamera(view,new CameraRequest.Builder()
             .setPreviewWidth(1280).setPreviewHeight(720).create());
     }
     protected void onCameraDisConnected(MultiCameraClient.ICamera c){c.closeCamera();}
     public void onCameraState(MultiCameraClient.ICamera c,State s,String m){
-        runOnUiThread(()->status.setText(s==State.OPENED?"✅ الكاميرا خدامة":s+" "+(m==null?"":m)));}
+        camOpen=(s==State.OPENED);
+        say(camOpen?"✅ الكاميرا خدامة - "+name:s+" "+(m==null?"":m));}
+    public void onPreviewData(byte[] data,int w,int h,DataFormat fmt){
+        if(!live||obs==null||data==null||fmt!=DataFormat.NV21)return;
+        try{
+            JavaI420Buffer buf=JavaI420Buffer.allocate(w,h);
+            ByteBuffer y=buf.getDataY(),u=buf.getDataU(),v=buf.getDataV();
+            y.put(data,0,w*h);
+            int cw=w/2,ch=h/2;
+            for(int r=0;r<ch;r++){
+                int base=w*h+r*w;
+                for(int col=0;col<cw;col++){
+                    v.put(r*buf.getStrideV()+col,data[base+col*2]);
+                    u.put(r*buf.getStrideU()+col,data[base+col*2+1]);
+                }
+            }
+            VideoFrame frame=new VideoFrame(buf,0,System.nanoTime());
+            obs.onFrameCaptured(frame);
+            frame.release();
+        }catch(Exception e){}
+    }
+    void startLive(){
+        if(name.isEmpty()){say("ما كايناش سمية القناة");return;}
+        if(!camOpen){say("الكاميرا ما زال ما تحلات");return;}
+        live=true; liveBtn.setText("⏹ حبس البث"); say("كنتصل بالسيرفر...");
+        new Thread(()->{
+            try{
+                PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(this).createInitializationOptions());
+                egl=EglBase.create();
+                factory=PeerConnectionFactory.builder()
+                    .setVideoEncoderFactory(new DefaultVideoEncoderFactory(egl.getEglBaseContext(),true,true))
+                    .setVideoDecoderFactory(new DefaultVideoDecoderFactory(egl.getEglBaseContext()))
+                    .createPeerConnectionFactory();
+                vsrc=factory.createVideoSource(false);
+                obs=vsrc.getCapturerObserver();
+                VideoTrack vt=factory.createVideoTrack("v",vsrc);
+                AudioSource asrc=factory.createAudioSource(new MediaConstraints());
+                AudioTrack at=factory.createAudioTrack("a",asrc);
+                List<PeerConnection.IceServer> ice=Arrays.asList(
+                    PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer());
+                CountDownLatch gathered=new CountDownLatch(1);
+                pc=factory.createPeerConnection(new PeerConnection.RTCConfiguration(ice),new PeerConnection.Observer(){
+                    public void onSignalingChange(PeerConnection.SignalingState s){}
+                    public void onIceConnectionChange(PeerConnection.IceConnectionState s){say("ICE: "+s); if(s==PeerConnection.IceConnectionState.CONNECTED||s==PeerConnection.IceConnectionState.COMPLETED)say("🔴 في المباشر - "+name);}
+                    public void onIceConnectionReceivingChange(boolean b){}
+                    public void onIceGatheringChange(PeerConnection.IceGatheringState s){if(s==PeerConnection.IceGatheringState.COMPLETE)gathered.countDown();}
+                    public void onIceCandidate(IceCandidate c){}
+                    public void onIceCandidatesRemoved(IceCandidate[] c){}
+                    public void onAddStream(MediaStream s){}
+                    public void onRemoveStream(MediaStream s){}
+                    public void onDataChannel(DataChannel d){}
+                    public void onRenegotiationNeeded(){}
+                    public void onAddTrack(RtpReceiver r,MediaStream[] s){}
+                });
+                RtpSender sender=pc.addTrack(vt,Arrays.asList("s"));
+                pc.addTrack(at,Arrays.asList("s"));
+                RtpParameters p=sender.getParameters();
+                if(!p.encodings.isEmpty()){p.encodings.get(0).maxBitrateBps=6000000; sender.setParameters(p);}
+                CountDownLatch offered=new CountDownLatch(1);
+                final SessionDescription[] offer=new SessionDescription[1];
+                pc.createOffer(new SdpObserver(){
+                    public void onCreateSuccess(SessionDescription s){offer[0]=s;pc.setLocalDescription(new SdpObserver(){
+                        public void onCreateSuccess(SessionDescription x){}
+                        public void onSetSuccess(){offered.countDown();}
+                        public void onCreateFailure(String e){offered.countDown();}
+                        public void onSetFailure(String e){offered.countDown();}
+                    },s);}
+                    public void onSetSuccess(){}
+                    public void onCreateFailure(String e){say("Offer: "+e);offered.countDown();}
+                    public void onSetFailure(String e){}
+                },new MediaConstraints());
+                offered.await(10,TimeUnit.SECONDS);
+                gathered.await(3,TimeUnit.SECONDS);
+                String sdp=pc.getLocalDescription().description;
+                HttpURLConnection conn=(HttpURLConnection)new URL("https://tv.aljamaltv.com/"+name+"/whip").openConnection();
+                conn.setRequestMethod("POST"); conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type","application/sdp");
+                conn.getOutputStream().write(sdp.getBytes("UTF-8"));
+                int code=conn.getResponseCode();
+                InputStream in=code<300?conn.getInputStream():conn.getErrorStream();
+                StringBuilder sb=new StringBuilder(); byte[] b=new byte[4096]; int n;
+                while(in!=null&&(n=in.read(b))>0)sb.append(new String(b,0,n,"UTF-8"));
+                if(code>=300){say("السيرفر رفض: "+code+" "+sb);return;}
+                pc.setRemoteDescription(new SdpObserver(){
+                    public void onCreateSuccess(SessionDescription s){}
+                    public void onSetSuccess(){say("🔴 كنبث - "+name);}
+                    public void onCreateFailure(String e){}
+                    public void onSetFailure(String e){say("Answer: "+e);}
+                },new SessionDescription(SessionDescription.Type.ANSWER,sb.toString()));
+            }catch(Exception e){say("خطأ: "+e.getMessage());}
+        }).start();
+    }
+    void stopLive(){
+        live=false; obs=null;
+        runOnUiThread(()->liveBtn.setText("🔴 بدء البث"));
+        if(pc!=null){pc.close();pc=null;}
+        say("تحبس البث");
+    }
+    protected void onDestroy(){stopLive();super.onDestroy();}
 }

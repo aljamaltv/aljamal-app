@@ -366,7 +366,7 @@ $('pip').onclick=()=>{const v=$('v');try{if(v.webkitPresentationMode=='picture-i
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const v=$('v');try{if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('picture-in-picture');else if(v.requestPictureInPicture)v.requestPictureInPicture()}catch(e){}}});
 $('flip').onclick=()=>{const s=$('cam');if(s.options.length>1){
  s.selectedIndex=(s.selectedIndex+1)%s.options.length;preview().catch(e=>alert('ما تبدلاتش الكاميرا: '+e.message));}};
-$('usb').onclick=()=>window.AndroidUSB?AndroidUSB.openUvc():alert('USB غير متوفر');
+$('usb').onclick=()=>window.AndroidUSB?AndroidUSB.openUvc(name):alert('USB غير متوفر');
 $('share').onclick=async()=>{await navigator.clipboard.writeText(BASE+'/'+name);alert('تنسخ الرابط');};
 document.addEventListener('pointerdown',()=>{if(gctx)gctx.resume();if(ctx)ctx.resume();});
 let rt;addEventListener('orientationchange',()=>{clearTimeout(rt);
