@@ -184,6 +184,11 @@ body:not(.live) #decor{display:flex;position:fixed;top:0;left:0;right:0;height:4
 #decor b{color:#e50914}
 body:not(.live) .stage{margin-top:44px;height:56dvh!important}
 .hideclock{display:none!important}
+
+/*livemode15*/
+body:not(.live) #decor{left:50%;right:auto;transform:translateX(-50%);width:150px;height:150px;border-radius:22px}
+#decor img{width:118px;height:118px;object-fit:contain}
+body:not(.live) .stage{margin-top:170px;height:40dvh!important}
 </style></head><body>
 <main class="app">
 <section class="stage">
@@ -405,5 +410,11 @@ const clean=()=>{[...document.querySelectorAll('div,span')].forEach(e=>{
  const t=e.textContent;
  if(t.includes('AlJamal Live')&&/\d{1,2}:\d{2}/.test(t)&&!t.includes('Mbps')&&t.length<60)e.classList.add('hideclock');});};
 clean();new MutationObserver(clean).observe(document.body,{childList:true,subtree:true,characterData:true});
+</script>
+
+<script>
+const dc2=document.getElementById('decor');
+const lg=document.querySelector('img');
+if(dc2&&lg)dc2.innerHTML='<img src="'+lg.src+'">';
 </script>
 </body></html>
