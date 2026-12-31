@@ -9,3 +9,16 @@
 - التطبيق: aljamal-app في GitHub، كيتبنى في Codemagic (Mac M2)
 - البيلد الحالي unsigned: خاص حساب Apple Developer للتوقيع والنشر
 - من بعد الآيفون: الأندرويد
+
+## فين وصلنا - USB capture
+- الـ capture خدام: الصورة كتبان في صفحة USB (UvcActivity) ✅
+- زدنا WebRTC أصلي + WHIP في UvcActivity، والبيلد في GitHub نجح ✅
+- المشكل: التصميم غلط. المستخدم كيطلع في المباشر بكاميرا التيليفون،
+  من بعد كيفتح USB وكيبث مرة ثانية في نفس القناة، كيتصادمو وكيبلوكي.
+- الحل غدا: الاختيار من الأول قبل البث، جوج أزرار في الصفحة الأولى:
+  1) طلع بكاميرا التيليفون (المسار الحالي)
+  2) طلع بـ USB (يفتح UvcActivity مباشرة، بلا ما يبدا preview ولا بث الويب)
+- بث واحد فقط في كل مرة.
+- ملي يحبس بث USB يرجع للصفحة الأولى نيشان.
+- رابط APK: github.com/aljamaltv/aljamal-app/releases/download/android-latest/AlJamalLive.apk
+- البيلد كيبدا بوحدو مع كل push لـ main.
