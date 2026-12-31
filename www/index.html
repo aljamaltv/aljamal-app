@@ -99,6 +99,17 @@ video{object-fit:contain;background:#000}
 .bottom button{padding:8px;font-size:13px}
 #btn{padding:11px;margin-top:6px}
 }
+
+@media(orientation:portrait){
+.app{grid-template-rows:auto 1fr}
+.stage{height:44dvh;aspect-ratio:auto}
+video{object-fit:cover;object-position:center 25%}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow:auto}
+.panel h1,#btn,.bottom{grid-column:1/-1}
+.row{margin:0;padding:6px 10px;font-size:13px}
+.row select{padding:6px;font-size:13px}
+#btn{padding:13px}
+}
 </style></head><body>
 <main class="app">
 <section class="stage">
