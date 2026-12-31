@@ -27,13 +27,13 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         FrameLayout f=new FrameLayout(this); f.setBackgroundColor(Color.BLACK);
         view=new AspectRatioTextureView(this);
         f.addView(view,new FrameLayout.LayoutParams(-1,-1));
-        status=new TextView(this); status.setTextColor(Color.YELLOW); status.setTextSize(18);
+        status=new TextView(this); status.setTextColor(Color.YELLOW); status.setTextSize(20); status.setBackgroundColor(Color.argb(180,0,0,0)); status.setPadding(30,15,30,15);
         status.setText("كنتسنى الـ capture... وصلو بـ USB");
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2);
         lp.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL; lp.topMargin=40;
         f.addView(status,lp);
         liveBtn=new Button(this); liveBtn.setText("🔴 بدء البث");
-        liveBtn.setTextSize(20); liveBtn.setBackgroundColor(Color.parseColor("#e50914")); liveBtn.setTextColor(Color.WHITE);
+        liveBtn.setTextSize(22); liveBtn.setMinWidth(700); liveBtn.setPadding(40,35,40,35); liveBtn.setBackgroundColor(Color.parseColor("#e50914")); liveBtn.setTextColor(Color.WHITE);
         liveBtn.setOnClickListener(v->{ if(live) stopLive(); else startLive(); });
         FrameLayout.LayoutParams bp=new FrameLayout.LayoutParams(-2,-2);
         bp.gravity=Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL; bp.bottomMargin=80;
@@ -86,8 +86,9 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         new Thread(()->{
             try{
                 say("1 كنبدا WebRTC");PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(this).createInitializationOptions());
-                egl=EglBase.create();
+                
                 factory=PeerConnectionFactory.builder()
+                    .setAudioDeviceModule(JavaAudioDeviceModule.builder(this).createAudioDeviceModule())
                     .setVideoEncoderFactory(new SoftwareVideoEncoderFactory())
                     .setVideoDecoderFactory(new SoftwareVideoDecoderFactory())
                     .createPeerConnectionFactory();
