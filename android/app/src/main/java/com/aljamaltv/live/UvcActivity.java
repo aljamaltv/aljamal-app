@@ -42,12 +42,12 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
         stats=new TextView(this); stats.setTextColor(Color.WHITE); stats.setTextSize(16); stats.setBackgroundColor(Color.argb(180,0,0,0)); stats.setPadding(25,12,25,12); stats.setText("stats: -");
         FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(-2,-2); sp.gravity=Gravity.TOP|Gravity.START; sp.topMargin=60; sp.leftMargin=30; f.addView(stats,sp);
         new Thread(()->{while(true){try{Thread.sleep(1000);}catch(Exception e){}
-          if(pc==null)continue; pc.getStats(rep->{ long bytes=0; String fps="-",dim="-";
-            for(RTCStats st:rep.getStatsMap().values()){ if(st.getType().equals("outbound-rtp")&&"video".equals(String.valueOf(st.getMembers().get("kind")))){
+          if(pc==null)continue; pc.getStats(rep->{ long bytes=0; String fps="-",dim="-",codec="-";
+            for(RTCStats st:rep.getStatsMap().values()){ if(st.getType().equals("codec")&&String.valueOf(st.getMembers().get("mimeType")).startsWith("video"))codec=String.valueOf(st.getMembers().get("mimeType"))+" "+st.getMembers().get("sdpFmtpLine"); if(st.getType().equals("outbound-rtp")&&"video".equals(String.valueOf(st.getMembers().get("kind")))){
               Object bs=st.getMembers().get("bytesSent"); if(bs instanceof Number)bytes=((Number)bs).longValue();
               fps=String.valueOf(st.getMembers().get("framesPerSecond")); dim=st.getMembers().get("frameWidth")+"x"+st.getMembers().get("frameHeight");}}
             long now=System.currentTimeMillis(); double mbps=lastT>0?(bytes-lastBytes)*8.0/(now-lastT)/1000:0; lastBytes=bytes; lastT=now;
-            final String t=String.format("⬆ %.2f Mbps  %s fps  %s  %s",mbps,fps,dim,name);
+            final String t=String.format("⬆ %.2f Mbps  %s fps  %s  %s\n%s",mbps,fps,dim,name,codec);
             runOnUiThread(()->stats.setText(t));});}}).start();
         Button back=new Button(this); back.setText("⬅ رجوع");
         back.setOnClickListener(v->{stopLive();finish();});
@@ -153,7 +153,7 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 },new MediaConstraints());
                 say("4 كنصايب offer");offered.await(10,TimeUnit.SECONDS);
                 say("4d كنتسنى ICE"); gathered.await(3,TimeUnit.SECONDS); say("4e ICE سالا");
-                String sdp=pc.getLocalDescription().description;
+                String sdp=preferH264(pc.getLocalDescription().description);
                 say("5 كنصيفط للسيرفر");HttpURLConnection conn=(HttpURLConnection)new URL("https://tv.aljamaltv.com/"+name+"/whip").openConnection();
                 conn.setRequestMethod("POST"); conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type","application/sdp");
@@ -171,6 +171,13 @@ public class UvcActivity extends MultiCameraActivity implements ICameraStateCall
                 },new SessionDescription(SessionDescription.Type.ANSWER,sb.toString()));
             }catch(Throwable e){say("خطأ: "+e);}
         }).start();
+    }
+    static String preferH264(String sdp){
+        java.util.Set<String> h264=new java.util.HashSet<>();
+        for(String l:sdp.split("\r\n")){ java.util.regex.Matcher m=java.util.regex.Pattern.compile("a=rtpmap:(\\d+) H264/").matcher(l); if(m.find())h264.add(m.group(1)); }
+        StringBuilder out=new StringBuilder();
+        for(String l:sdp.split("\r\n")){ if(l.startsWith("m=video ")){ String[] t=l.split(" "); java.util.List<String> pts=new java.util.ArrayList<>(); for(int i=3;i<t.length;i++)pts.add(t[i]); pts.sort((a,b)->(h264.contains(b)?1:0)-(h264.contains(a)?1:0)); l=t[0]+" "+t[1]+" "+t[2]+" "+String.join(" ",pts); } out.append(l).append("\r\n"); }
+        return out.toString();
     }
     void stopLive(){
         live=false; feed=false; obs=null;
