@@ -20,6 +20,7 @@ jobs:
         run: |
           mkdir -p resources
           curl -L https://tv.aljamaltv.com/dl/logo.png -o /tmp/logo.png
+          python3 -m pip install --quiet Pillow
           python3 -c "from PIL import Image; im=Image.open('/tmp/logo.png').convert('RGBA'); im.thumbnail((900,900)); bg=Image.new('RGBA',(1024,1024),(17,17,17,255)); bg.paste(im,((1024-im.width)//2,(1024-im.height)//2),im); bg.convert('RGB').save('resources/icon.png')"
           npx -y @capacitor/assets generate --android
       - run: npx cap sync android
